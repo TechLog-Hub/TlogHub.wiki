@@ -14,6 +14,7 @@
 
 ## 운영
 
+- [문서 정책](documentation-policy)
 - [계획과 검토](plans-and-reviews)
 - [레퍼런스](references-content-aggregation-benchmark)
 
