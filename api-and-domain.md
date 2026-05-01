@@ -1,0 +1,13 @@
+# API와 도메인
+
+## API
+
+- [샘플 API 이력](api-sample-curation-history)
+- [MVP API 표면](api-mvp-surface)
+
+## 도메인
+
+- [소스와 아카이브 생명주기](domain-source-archive-lifecycle)
+- [구독과 알림 정책](domain-subscription-notification)
+- [분류와 태깅 정책](domain-taxonomy-tagging)
+- [핵심 ERD](erd-core-entities-relations)

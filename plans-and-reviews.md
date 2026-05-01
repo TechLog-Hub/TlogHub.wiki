@@ -1,0 +1,6 @@
+# 계획과 검토
+
+- [초기 부트스트랩](plan-initial-bootstrap)
+- [백엔드 설계 검토](plan-backend-hardening)
+- [백엔드 설계 2차 검토](plan-backend-hardening-v2)
+- [문서 타임라인 정렬](plan-document-timeline-normalization)
