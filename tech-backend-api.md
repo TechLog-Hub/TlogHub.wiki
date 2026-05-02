@@ -2,9 +2,9 @@
 
 ## 1. Background and Objective
 
-Techlog Hub API 서버는 기업 기술 블로그 아카이브의 공개 조회, 이메일 구독, 관리자 운영을 제공하는 Spring Boot 3.5 기반 백엔드다. 기존 샘플 API인 `/api/v1/curated-posts`는 제거했고, 현재 구현은 Flyway seed 데이터와 JPA repository를 기준으로 동작한다.
+Techlog Hub API 서버는 기업 기술 블로그 아카이브의 공개 조회, 이메일 구독, 관리자 운영을 제공하는 Spring Boot 3.5 기반 백엔드다. 기존 샘플 API인 `/api/v1/curated-posts`는 제거 대상이며, 실제 repo에는 `apps/api`를 Java 21 기반으로 복원한다.
 
-현재 구현 범위:
+MVP 목표 구현 범위:
 
 - 공개 조회 API: 최신 글 목록, 상세, 필터, 기업/태그 목록과 고정 필터 글 목록.
 - 구독 API: 이메일 구독 요청, 확인 토큰 검증, manage token 기반 기업 추가/삭제/해지.
@@ -17,6 +17,7 @@ Techlog Hub API 서버는 기업 기술 블로그 아카이브의 공개 조회,
 - 이메일 발송 provider 연결.
 - 중복 후보 조회의 near-duplicate 알고리즘.
 - OpenAPI 문서 자동 생성.
+- Elasticsearch provider 구현.
 
 ## 2. Module Structure
 
@@ -25,12 +26,17 @@ apps/api/src/main/java/com/techloghub/api/
   common/
     config/TechlogProperties.java
     domain/BaseEntity.java
+    dto/PageResponse.java
     error/
     util/
   content/
     domain/
     repository/
+    application/
+  search/
     application/PostSearchService.java
+    application/PostSearchCriteria.java
+    application/DatabasePostSearchService.java
   publicapi/
     api/
     application/PublicQueryService.java
@@ -48,7 +54,6 @@ apps/api/src/main/java/com/techloghub/api/
     dto/
     repository/
   worker/
-  search/
 ```
 
 Boundary rules:
@@ -57,7 +62,9 @@ Boundary rules:
 - `subscription`은 이메일과 token hash를 소유한다. manage token 원문은 저장하지 않고 응답에도 반환하지 않는다.
 - `admin`은 `AdminAuthenticationService.requireAdmin()`으로 Bearer token을 검증한다.
 - `content`는 핵심 도메인 entity와 repository를 소유한다.
-- `PostSearchService`는 DB 검색과 Elasticsearch 검색 교체 경계다.
+- `search`는 DB 검색과 Elasticsearch 검색 교체 경계다. MVP에서는 DB 검색 구현만 포함한다.
+- `curation`은 과거 샘플 API 잔재이므로 실제 반영 구조에서 제거한다.
+- `PageResponse`처럼 여러 API 그룹이 함께 쓰는 DTO는 `common.dto`에 둔다.
 
 ### 2.1 API Contract Matrix
 

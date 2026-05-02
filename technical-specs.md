@@ -4,3 +4,4 @@
 - [백엔드 API 기술 스펙](tech-backend-api)
 - [Batch Worker 기술 스펙](tech-batch-worker)
 - [검색 기술 스펙](tech-search)
+- [백엔드 구조와 언어 결정](decision-backend-structure-language)
