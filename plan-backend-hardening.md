@@ -95,7 +95,7 @@ Acceptance criteria:
 
 ### P0. 구현과 문서 불일치 방지
 
-- `./mvnw.cmd test`를 API 코드 변경 후 필수 실행한다.
+- `.\gradlew.bat :apps:api:test`를 API 코드 변경 후 필수 실행한다.
 - Flyway migration과 JPA entity field가 항상 같은 PR에서 변경되도록 한다.
 - public DTO에는 token hash, admin metadata, internal processing failure reason을 노출하지 않는다.
 

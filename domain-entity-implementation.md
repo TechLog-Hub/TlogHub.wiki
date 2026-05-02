@@ -92,7 +92,7 @@
 
 ## 검증 기준
 
-- `./mvnw.cmd test`
+- `.\gradlew.bat :apps:api:test`
 - Flyway V1 migration 적용 성공
 - Hibernate `ddl-auto=validate` 통과
 - `DomainEntityMappingTests`에서 content/subscription/admin 핵심 엔티티 graph persist 성공

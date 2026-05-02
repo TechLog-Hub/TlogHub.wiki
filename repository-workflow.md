@@ -91,7 +91,7 @@ Why:
 - 메인 피드가 mock 없이 최신 글을 조회해야 함
 
 Evidence:
-- cd apps/api && .\mvnw.cmd test
+- .\gradlew.bat :apps:api:test
 ```
 
 - 제목은 `gitmoji + type(scope): 한국어 명사형 요약`으로 작성한다.

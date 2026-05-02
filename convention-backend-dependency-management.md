@@ -2,15 +2,45 @@
 
 ## 기준
 
-T-Log 백엔드는 Maven과 Spring Boot dependency management를 기준으로 의존성을 관리한다.
+T-Log 백엔드는 Gradle과 Spring Boot Gradle Plugin을 기준으로 의존성을 관리한다.
 
-- Spring Boot parent는 `org.springframework.boot:spring-boot-starter-parent:3.5.9`를 사용한다.
-- Java version은 `21`로 고정한다.
+- repository root의 Gradle wrapper를 사용한다.
+- Spring Boot Gradle Plugin은 `org.springframework.boot:3.5.9`를 사용한다.
+- dependency management는 `io.spring.dependency-management:1.1.7`을 사용한다.
+- Java toolchain은 `21`로 고정한다.
 - Spring Boot가 관리하는 starter와 라이브러리에는 개별 version을 명시하지 않는다.
-- 의존성은 기본적으로 Maven Central에서 가져온다.
+- 의존성은 기본적으로 `mavenCentral()`에서 가져온다.
 - 추가 repository가 필요하면 이유와 보안 검토 근거를 Wiki에 남긴다.
-- 테스트 전용 의존성에는 `test` scope를 명시한다.
-- 런타임 드라이버는 필요한 경우 runtime scope로 분리한다.
+- 테스트 전용 의존성은 `testImplementation` 또는 `testRuntimeOnly`로 분리한다.
+- 런타임 드라이버는 `runtimeOnly`로 분리한다.
+
+## 빌드 파일 구조
+
+```text
+techlog-hub/
+  settings.gradle
+  build.gradle
+  gradlew
+  gradlew.bat
+  gradle/wrapper/
+  apps/api/build.gradle
+```
+
+API 실행과 검증은 repository root에서 수행한다.
+
+```powershell
+.\gradlew.bat :apps:api:test
+.\gradlew.bat :apps:api:bootRun
+```
+
+macOS/Linux:
+
+```bash
+./gradlew :apps:api:test
+./gradlew :apps:api:bootRun
+```
+
+`apps/api/pom.xml`, `apps/api/mvnw`, `apps/api/.mvn/`은 사용하지 않는다.
 
 ## 현재 적용
 
@@ -58,4 +88,4 @@ Dependency override:
 
 ## 하네스 기준
 
-공통 기준은 하네스 `stack/spring/convention/maven-dependency-convention.md`를 따른다.
+공통 기준은 하네스 `stack/spring/convention/gradle-build-convention.md`를 따른다.

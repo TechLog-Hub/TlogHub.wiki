@@ -358,7 +358,7 @@ Flyway policy:
 
 ## 8. Review Checklist
 
-- `./mvnw.cmd test` passes under `apps/api`.
+- `.\gradlew.bat :apps:api:test` passes from the repository root.
 - New entity fields have matching Flyway columns.
 - Public DTOs do not expose internal token hashes, admin session hashes, or original full text.
 - Subscription responses mask email and never return manage token.

@@ -24,23 +24,21 @@ API는 기본 profile에서 PostgreSQL과 Flyway migration을 사용한다. 테�
 Windows PowerShell:
 
 ```powershell
-cd apps/api
-.\mvnw.cmd test
 $env:SPRING_DATASOURCE_URL="jdbc:postgresql://localhost:5432/techlog_hub"
 $env:SPRING_DATASOURCE_USERNAME="techlog"
 $env:SPRING_DATASOURCE_PASSWORD="techlog"
-.\mvnw.cmd spring-boot:run
+.\gradlew.bat :apps:api:test
+.\gradlew.bat :apps:api:bootRun
 ```
 
 macOS/Linux:
 
 ```bash
-cd apps/api
-./mvnw test
 export SPRING_DATASOURCE_URL="jdbc:postgresql://localhost:5432/techlog_hub"
 export SPRING_DATASOURCE_USERNAME="techlog"
 export SPRING_DATASOURCE_PASSWORD="techlog"
-./mvnw spring-boot:run
+./gradlew :apps:api:test
+./gradlew :apps:api:bootRun
 ```
 
 기본적으로 Spring Boot API는 `http://localhost:8080`에서 실행된다.
@@ -79,7 +77,6 @@ npm run build
 API 검증:
 
 ```powershell
-cd apps/api
-.\mvnw.cmd test
+.\gradlew.bat :apps:api:test
 ```
 

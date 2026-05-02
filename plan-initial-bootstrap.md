@@ -56,7 +56,7 @@
 
 - [ ] `cd apps/web && npm run lint`
 - [ ] `cd apps/web && npm run build`
-- [ ] `cd apps/api && .\mvnw.cmd test`
+- [ ] `.\gradlew.bat :apps:api:test`
 
 ## Risks / Blockers
 
