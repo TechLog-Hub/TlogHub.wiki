@@ -23,6 +23,15 @@ T-Log 백엔드는 Maven과 Spring Boot dependency management를 기준으로 �
 
 JPA, Flyway, PostgreSQL driver, Batch 관련 의존성은 persistence 단계에서 추가한다.
 
+## 설정 파일 포맷
+
+T-Log 백엔드는 Spring Boot 설정 파일 포맷으로 YAML을 사용한다.
+
+- 기본 설정 파일은 `application.yml`이다.
+- profile 설정 파일은 `application-local.yml`, `application-test.yml` 형식을 사용한다.
+- `application.properties`와 `application-*.properties`는 사용하지 않는다.
+- YAML과 properties를 같은 config 위치에서 혼용하지 않는다.
+
 ## 버전 명시 예외
 
 개별 dependency version은 다음 경우에만 명시한다.
