@@ -14,14 +14,19 @@ T-Log 백엔드는 Maven과 Spring Boot dependency management를 기준으로 �
 
 ## 현재 적용
 
-초기 `apps/api` bootstrap에는 다음 dependency만 포함한다.
+현재 `apps/api`에는 다음 dependency를 포함한다.
 
 - `spring-boot-starter-web`
 - `spring-boot-starter-validation`
 - `spring-boot-starter-actuator`
+- `spring-boot-starter-data-jpa`
+- `flyway-core`
+- `flyway-database-postgresql`
+- `postgresql` runtime driver
+- `h2` test dependency
 - `spring-boot-starter-test`
 
-JPA, Flyway, PostgreSQL driver, Batch 관련 의존성은 persistence 단계에서 추가한다.
+Batch, RSS/Atom parsing, OpenAI, Elasticsearch 관련 의존성은 해당 구현 단계에서 추가한다.
 
 ## 설정 파일 포맷
 

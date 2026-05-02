@@ -5,6 +5,7 @@
 - Node.js 22 이상
 - npm 10 이상
 - Java 21
+- API 서버 실행 시 PostgreSQL 16 이상 또는 호환 DB
 
 ## Web
 
@@ -18,11 +19,16 @@ npm run dev
 
 ## Api
 
+API는 기본 profile에서 PostgreSQL과 Flyway migration을 사용한다. 테스트는 `test` profile의 H2로 실행되므로 별도 DB가 필요 없다.
+
 Windows PowerShell:
 
 ```powershell
 cd apps/api
 .\mvnw.cmd test
+$env:SPRING_DATASOURCE_URL="jdbc:postgresql://localhost:5432/techlog_hub"
+$env:SPRING_DATASOURCE_USERNAME="techlog"
+$env:SPRING_DATASOURCE_PASSWORD="techlog"
 .\mvnw.cmd spring-boot:run
 ```
 
@@ -31,6 +37,9 @@ macOS/Linux:
 ```bash
 cd apps/api
 ./mvnw test
+export SPRING_DATASOURCE_URL="jdbc:postgresql://localhost:5432/techlog_hub"
+export SPRING_DATASOURCE_USERNAME="techlog"
+export SPRING_DATASOURCE_PASSWORD="techlog"
 ./mvnw spring-boot:run
 ```
 

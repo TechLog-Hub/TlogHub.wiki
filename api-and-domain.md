@@ -11,3 +11,4 @@
 - [구독과 알림 정책](domain-subscription-notification)
 - [분류와 태깅 정책](domain-taxonomy-tagging)
 - [핵심 ERD](erd-core-entities-relations)
+- [도메인 엔티티 구현 노트](domain-entity-implementation)

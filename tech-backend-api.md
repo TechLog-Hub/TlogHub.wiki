@@ -11,8 +11,19 @@ MVP 목표 구현 범위:
 - 관리자 API: 로그인/로그아웃/me, 소스 등록/리뷰, 글 목록/상세/게시상태/분류/요약 재생성 요청, 실패 작업 조회, 배치 실행 요청.
 - Persistence: PostgreSQL 대상 Flyway DDL, H2 테스트 프로필, seed 기업/소스/글/요약/관리자 계정.
 
+현재 구현 상태:
+
+- `apps/api` Spring Boot 3.5.9 애플리케이션 골격.
+- JPA/Flyway/PostgreSQL dependency와 H2 test profile.
+- ERD 기준 1차 domain entity와 Flyway V1 schema.
+- `BaseEntity` 기반 audit/version 필드.
+- `DomainEntityMappingTests`를 통한 Flyway schema와 JPA mapping 검증.
+
 향후 보완 범위:
 
+- repository interface와 query use case 구현.
+- public/subscription/admin API 실제 구현.
+- seed 기업/소스/글/요약/관리자 계정.
 - 관리자 API의 상세 검색 조건과 권한 모델 고도화.
 - 이메일 발송 provider 연결.
 - 중복 후보 조회의 near-duplicate 알고리즘.
@@ -280,7 +291,7 @@ Production default:
 
 Test profile:
 
-- `application-test.properties` uses H2 PostgreSQL compatibility mode.
+- `application-test.yml` uses H2 PostgreSQL compatibility mode.
 - Flyway migrations run in tests.
 - Spring Batch metadata table도 Flyway `V3__create_spring_batch_schema.sql`로 생성한다.
 - `techlog.subscription.expose-dev-tokens=true` so verification API flow can be tested without email delivery.
