@@ -49,6 +49,34 @@ T-Log의 요구사항, 설계, 계획, 트러블슈팅, 운영 규칙은 GitHub 
 - main repo의 `docs/`는 사용하지 않는다.
 - Wiki의 [문서 정책](documentation-policy)이 하네스 공통 `docs/` 규칙을 이 프로젝트에서만 덮어쓴다.
 
+## GitHub 보호 정책
+
+`main`과 `develop`은 보호 브랜치로 둔다.
+
+- direct push, force push, branch delete는 허용하지 않는다.
+- merge 방식은 squash merge를 기본으로 한다.
+- merge 후 head branch는 삭제한다.
+- approval review와 code owner review 강제는 MVP 초기에 보류한다.
+- 필수 status check는 CI가 준비된 뒤 추가한다.
+
+## AI 보조 정책
+
+AI PR 보조는 Gemini Code Assist를 기준으로 한다.
+
+- Gemini Code Assist GitHub App을 repository에 설치해 사용한다.
+- PR에서는 `/gemini summary`, `/gemini review`, `@gemini-code-assist` 호출을 사용한다.
+- 저장소 루트의 `.gemini/config.yaml`과 `.gemini/styleguide.md`를 Gemini 동작 기준으로 둔다.
+- Gemini 코멘트는 개발 보조 신호이며 merge 승인 조건이 아니다.
+
+## GitHub 메타데이터 정책
+
+GitHub 메타데이터는 검색과 진행 상태 파악에 필요한 수준으로만 유지한다.
+
+- PR에는 milestone, assignee, base/head만 명시한다.
+- label은 `type`, `area`, `status` 범주만 기본으로 사용한다.
+- priority, risk, size, release, domain label은 필요성이 생길 때만 추가한다.
+- milestone으로 이미 표현되는 정보는 label로 중복하지 않는다.
+
 ## 커밋 규칙
 
 커밋은 작업 의도별로 나눈다.
