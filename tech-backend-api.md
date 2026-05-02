@@ -20,10 +20,13 @@ MVP 목표 구현 범위:
 - `DomainEntityMappingTests`를 통한 Flyway schema와 JPA mapping 검증.
 - content/subscription/admin 1차 Spring Data JPA repository interface.
 - `ContentRepositoryTests`, `SubscriptionRepositoryTests`, `AdminRepositoryTests`를 통한 repository query 검증.
+- 공개 조회 API 1차 vertical slice.
+- `GET /api/v1/public/posts`, `GET /api/v1/public/posts/{slug}`, `GET /api/v1/public/filters`.
+- 공통 page response와 error response 기반.
 
 향후 보완 범위:
 
-- public/subscription/admin API 실제 구현.
+- 공개 기업/태그 탐색 API, subscription/admin API 실제 구현.
 - seed 기업/소스/글/요약/관리자 계정.
 - 관리자 API의 상세 검색 조건과 권한 모델 고도화.
 - 이메일 발송 provider 연결.

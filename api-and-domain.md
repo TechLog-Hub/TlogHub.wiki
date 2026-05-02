@@ -4,6 +4,7 @@
 
 - [샘플 API 이력](api-sample-curation-history)
 - [MVP API 표면](api-mvp-surface)
+- [공개 조회 API 구현 노트](public-api-implementation)
 
 ## 도메인
 

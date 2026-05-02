@@ -7,3 +7,4 @@
 - [백엔드 구조와 언어 결정](decision-backend-structure-language)
 - [도메인 엔티티 구현 노트](domain-entity-implementation)
 - [Repository 구현 노트](repository-implementation)
+- [공개 조회 API 구현 노트](public-api-implementation)
