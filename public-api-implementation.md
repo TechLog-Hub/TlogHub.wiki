@@ -81,6 +81,8 @@ common/
 ## 응답 계약
 
 목록 응답은 `PageResponse<T>`를 사용한다.
+DTO의 list 필드는 `null`을 빈 배열로 통일하고, 불변 list로 복사한다.
+이 처리는 `CollectionSupport.nullToEmptyList`를 기준으로 맞춘다.
 
 ```json
 {
@@ -124,6 +126,13 @@ common/
 | `INTERNAL_ERROR` | 500 | 예상하지 못한 서버 오류 |
 
 공통 오류 응답은 `code`, `message`를 기본 contract로 사용한다. `errors`는 validation/binding 오류가 있을 때만 포함하고, `traceId`는 MDC에 `traceId` 또는 `requestId`가 있을 때만 포함한다. 내부 exception class, stack trace, SQL, token, secret, full email은 응답하지 않는다.
+
+## 공통 helper 적용 기준
+
+- 요청 문자열 정규화는 `StringNormalizer.trimToNull`과 `StringNormalizer.normalizeWhitespaceToNull`을 우선 사용한다.
+- 응답 list null 방어는 `CollectionSupport.nullToEmptyList`를 사용한다.
+- filter count처럼 key 중복이 데이터 오류인 map 변환은 `CollectionSupport.toValueMapStrict`를 사용한다.
+- 중복 key를 허용해야 하는 map 변환은 service 메서드 안에서 명시적인 merge rule을 작성한다.
 
 ## 테스트
 
