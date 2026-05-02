@@ -44,6 +44,39 @@ Repository는 API/서비스 구현 전에 persistence 조회 계약을 먼저 �
 - 연관 엔티티 ID/slug 조회는 Spring Data 파서 의도를 명확히 하기 위해 `_` 구분자를 사용한다.
 - 상세 조회처럼 N+1 가능성이 있는 조회는 `@EntityGraph`를 사용한다.
 - 복잡한 검색, token AND 검색, Elasticsearch 전환 경계는 후속 `search` 계층에서 처리한다.
+- Repository 상세 작성 기준은 하네스 `Spring Repository Design Convention`을 따른다.
+
+## Persistence Context 기준
+
+- T-Log API는 `open-in-view=false`를 유지한다.
+- Controller/serializer에서 lazy association을 처음 접근하지 않는다.
+- 외부 요청 ID는 service 계층에서 `findById` 또는 조건부 조회로 존재/권한을 확인한다.
+- `getReferenceById`는 seed, 내부 batch, FK 연결 대상 존재가 이미 보장된 경우에만 제한적으로 사용한다.
+- batch/worker에서 대량 entity를 처리할 때는 chunk 단위 `flush`/`clear`를 검토한다.
+
+## N+1 대응 기준
+
+MVP repository는 단순 파생 쿼리와 `@EntityGraph` 중심으로 시작한다.
+다만 공개 목록/관리자 목록이 다음 조건에 들어가면 QueryDSL로 전환한다.
+
+- 검색 조건이 3개 이상 조합된다.
+- 기업/직군/태그 필터가 OR/AND 그룹으로 결합된다.
+- page 목록에서 태그, 직군, 요약, 알림 여부 같은 보조 데이터를 함께 보여줘야 한다.
+- collection fetch join으로 pagination이 깨질 위험이 있다.
+- 정확한 count 비용이 커져 content query와 count query를 분리해야 한다.
+
+선택 기준:
+
+| 상황 | 전략 |
+| --- | --- |
+| 목록에서 기업/소스 같은 `ManyToOne` 일부 필드 필요 | projection |
+| 상세에서 필요한 단일 연관 필요 | `@EntityGraph` 또는 fetch join |
+| 목록에서 `ManyToMany` 태그/직군 목록 필요 | root page 조회 후 ID 기반 보조 조회 + in-memory join |
+| 목록에서 댓글 수/알림 수 같은 집계 필요 | `GROUP BY root_id` aggregate query + in-memory join |
+| 내부 처리에서 반복 lazy access 발생 | `hibernate.default_batch_fetch_size` 또는 `@BatchSize` |
+
+`findAll()`은 운영 API에서 사용하지 않는다.
+작은 코드 테이블도 `findByActiveTrueOrderBy...`처럼 조건과 정렬을 명시한다.
 
 ## 주요 조회 계약
 
