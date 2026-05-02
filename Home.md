@@ -17,8 +17,8 @@
 - [문서 정책](documentation-policy)
 - [계획과 검토](plans-and-reviews)
 - [레퍼런스](references-content-aggregation-benchmark)
-- [2026-05-01 Log](log-2026-05-01)
-
-## 검토
-
 - [백엔드 WIP 검토](backend-wip-review)
+
+## 로그
+
+- [2026-05-01 Log](log-2026-05-01)
