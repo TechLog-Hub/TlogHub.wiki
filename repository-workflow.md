@@ -5,7 +5,7 @@
 T-Log main repository는 GitFlow 기반으로 운영한다.
 
 - `main`: 배포 가능한 production 기준 브랜치
-- `develop`: MVP 개발 통합 브랜치
+- `develop`: MVP 개발 통합 브랜치이자 GitHub 기본 브랜치
 - `feat/*`: 기능 구현 브랜치
 - `refactor/*`: 동작 보존 구조 개선 브랜치
 - `hotfix/*`: production 긴급 수정 브랜치
@@ -14,6 +14,8 @@ T-Log main repository는 GitFlow 기반으로 운영한다.
 
 - `feat/*`, `refactor/*`는 항상 최신 `develop`에서 만든다.
 - `hotfix/*`는 항상 최신 `main`에서 만든다.
+- 일반 PR의 base는 `develop`으로 둔다.
+- release 또는 hotfix를 제외하고 `main`으로 직접 PR을 만들지 않는다.
 - 브랜치 이름은 `feat/api-domain-entities`처럼 `type/lowercase-kebab` 형식만 사용한다.
 - `main`, `develop`, `master`에서 직접 구현하거나 커밋하지 않는다.
 - 하나의 브랜치에는 하나의 작업 의도만 둔다.
@@ -33,7 +35,7 @@ cd "C:\Users\imdls\workspace\Project Workspace"
 
 - `origin/main` 존재
 - `origin/develop` 존재
-- 원격 HEAD가 `main`을 가리키는지 여부
+- 원격 HEAD가 `develop`을 가리키는지 여부
 - 현재 브랜치 이름과 보호 브랜치 여부
 - 현재 브랜치가 기대 base branch를 포함하는지 여부
 - 통합되지 않은 다른 작업 브랜치 위에 쌓였는지 여부
@@ -92,7 +94,7 @@ PowerShell에서 줄바꿈이 필요하면 `\n` 문자열 대신 here-string을 
 아래 상태에서는 작업을 계속하지 않는다.
 
 - 원격 `main` 또는 `develop`이 없음
-- 원격 HEAD가 feature 브랜치를 가리킴
+- 원격 HEAD가 `develop`이 아님
 - 현재 브랜치가 보호 브랜치임
 - 현재 브랜치가 작업 의도와 다름
 - staged 변경이 둘 이상의 의도를 포함함
