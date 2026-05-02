@@ -52,11 +52,16 @@ macOS/Linux:
 - `spring-boot-starter-data-jpa`
 - `flyway-core`
 - `flyway-database-postgresql`
+- `querydsl-jpa:5.1.0:jakarta`
+- `querydsl-apt:5.1.0:jakarta` annotation processor
 - `postgresql` runtime driver
 - `h2` test dependency
 - `spring-boot-starter-test`
 
 Batch, RSS/Atom parsing, OpenAI, Elasticsearch 관련 의존성은 해당 구현 단계에서 추가한다.
+
+QueryDSL은 Spring Boot BOM이 직접 관리하지 않는 외부 조회 DSL이므로 version을 한 곳에서 명시한다.
+Jakarta Persistence 기반 Spring Boot 3.x와 맞추기 위해 `jakarta` classifier를 사용한다.
 
 ## 설정 파일 포맷
 

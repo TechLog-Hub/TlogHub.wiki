@@ -13,6 +13,7 @@ Repository는 API/서비스 구현 전에 persistence 조회 계약을 먼저 �
 - [핵심 ERD](erd-core-entities-relations)
 - 하네스 Spring repository convention
 - Spring Data JPA 공식 문서: repository interface, derived query, `@EntityGraph`, projection, modifying query 기준
+- QueryDSL 공식 문서: `JPAQueryFactory`, constructor projection, offset/limit, 동적 조건 기준
 
 ## 구현 범위
 
@@ -20,6 +21,10 @@ Repository는 API/서비스 구현 전에 persistence 조회 계약을 먼저 �
   - `CompanyRepository`
   - `SourceBlogRepository`
   - `ArchivedPostRepository`
+  - `ArchivedPostQueryRepository`
+  - `ArchivedPostRepositoryImpl`
+  - `ArchivedPostListQueryDto`
+  - `ArchivedPostSearchCondition`
   - `JobCategoryRepository`
   - `TopicTagRepository`
   - `AiSummaryRepository`
@@ -43,7 +48,9 @@ Repository는 API/서비스 구현 전에 persistence 조회 계약을 먼저 �
 - 중복 검사는 `existsBy...` 메서드로 제공한다.
 - 연관 엔티티 ID/slug 조회는 Spring Data 파서 의도를 명확히 하기 위해 `_` 구분자를 사용한다.
 - 상세 조회처럼 N+1 가능성이 있는 조회는 `@EntityGraph`를 사용한다.
-- 복잡한 검색, token AND 검색, Elasticsearch 전환 경계는 후속 `search` 계층에서 처리한다.
+- 공개 글 목록은 사용자 화면용 조회이므로 entity page 대신 QueryDSL projection을 사용한다.
+- 공개 글 목록의 keyword는 MVP에서 제목 기준 token AND로 처리한다.
+- 검색엔진 수준의 relevance, 요약 본문 검색, Elasticsearch 전환 경계는 후속 `search` 계층에서 처리한다.
 - Repository 상세 작성 기준은 하네스 `Spring Repository Design Convention`을 따른다.
 
 ## Persistence Context 기준
@@ -56,8 +63,8 @@ Repository는 API/서비스 구현 전에 persistence 조회 계약을 먼저 �
 
 ## N+1 대응 기준
 
-MVP repository는 단순 파생 쿼리와 `@EntityGraph` 중심으로 시작한다.
-다만 공개 목록/관리자 목록이 다음 조건에 들어가면 QueryDSL로 전환한다.
+MVP repository는 단순 단건/중복/상태 조회에는 파생 쿼리와 `@EntityGraph`를 사용한다.
+공개 목록처럼 사용자 화면에 필요한 필드가 제한되고 필터 조합과 page/count 분리가 필요한 조회는 QueryDSL로 작성한다.
 
 - 검색 조건이 3개 이상 조합된다.
 - 기업/직군/태그 필터가 OR/AND 그룹으로 결합된다.
@@ -83,11 +90,15 @@ MVP repository는 단순 파생 쿼리와 `@EntityGraph` 중심으로 시작한�
 `ArchivedPostRepository`:
 
 - 공개 상세: `findDetailedBySlugAndVisibilityState`
-- 최신 공개 목록: `findByVisibilityStateOrderByPublishedAtDesc`
-- 기업별 목록: `findByCompany_SlugAndVisibilityStateOrderByPublishedAtDesc`
-- 직군별 목록: `findDistinctByJobCategories_CodeAndVisibilityStateOrderByPublishedAtDesc`
-- 태그별 목록: `findDistinctByTopicTags_SlugAndVisibilityStateOrderByPublishedAtDesc`
 - 수집 중복 검사: `existsByCanonicalFingerprint`
+
+`ArchivedPostQueryRepository`:
+
+- 공개 글 목록/필터/제목 token AND 검색: `searchPublished`
+- 반환 타입: `Page<ArchivedPostListQueryDto>`
+- 기본 정렬: `publishedAt desc`, `id desc`
+- 허용 정렬 필드: `id`, `title`, `publishedAt`
+- count query는 content query와 분리한다.
 
 `SubscriberRepository`:
 
@@ -116,7 +127,7 @@ MVP repository는 단순 파생 쿼리와 `@EntityGraph` 중심으로 시작한�
 
 - `ContentRepositoryTests`
   - 기업/소스/글/직군/태그/요약/수집 이력 repository 조회 검증
-  - 공개 글 목록, 기업/직군/태그 필터 파생 쿼리 검증
+  - 공개 글 목록 QueryDSL projection, token AND 검색, 기업/직군/태그 필터, sort whitelist 검증
 - `SubscriptionRepositoryTests`
   - 구독자, 확인 요청, 기업 구독, 알림 이벤트 조회 검증
   - token hash와 중복 알림 조회 계약 검증
@@ -135,7 +146,7 @@ npm run validate:repo
 - 공개 검색의 token AND, 필터 그룹 OR/AND 조합은 `search` 계층 구현 시 확정한다.
 - seed data는 repository 계약이 고정된 다음 PR에서 추가한다.
 - 대량 상태 변경용 `@Modifying` query는 실제 use case가 생길 때 추가한다.
-- Querydsl, Specification, custom repository는 MVP 검색 복잡도가 올라갈 때 도입한다.
+- Elasticsearch relevance 검색은 Step 3에서 `search` adapter로 분리한다.
 
 ## 다음 작업
 
