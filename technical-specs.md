@@ -8,3 +8,4 @@
 - [도메인 엔티티 구현 노트](domain-entity-implementation)
 - [Repository 구현 노트](repository-implementation)
 - [공개 조회 API 구현 노트](public-api-implementation)
+- [API 문서화 기준](api-documentation-convention)

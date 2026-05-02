@@ -46,6 +46,8 @@ common/
 - Controller는 `publicapi.api`에 둔다.
 - Base path는 `/api/v1/public`이다.
 - Controller는 request binding과 기본값 확정만 수행하고 business logic은 `PublicPostQueryService`에 위임한다.
+- Swagger 문서는 [API 문서화 기준](api-documentation-convention)에 따라 `publicapi.docs.PublicPostApiDocs` interface로 분리한다.
+- Controller는 `PublicPostApiDocs`를 구현한다.
 - `PublicPostSearchRequest`는 query parameter를 받아 `PublicPostQuery`로 변환한다.
 - page 기본값은 `0`, size 기본값은 `24`, 최대 size는 `100`이다.
 - sort는 `latest`, `relevance`만 허용한다. MVP에서는 둘 다 DB 최신순 정렬로 처리하고, relevance는 Elasticsearch 단계에서 고도화한다.
@@ -127,3 +129,4 @@ npm run validate:repo
 - 요약 본문 검색, 태그 relevance, analyzer 전략은 Elasticsearch 단계에서 구현한다.
 - 회사별/태그별 전용 endpoint는 공개 API 2차 slice에서 구현한다.
 - seed data는 별도 작업으로 분리한다.
+- Swagger docs interface, DTO `@Schema`, endpoint별 error example은 API 문서화 작업으로 분리한다.

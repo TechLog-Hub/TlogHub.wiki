@@ -31,7 +31,7 @@ MVP 목표 구현 범위:
 - 관리자 API의 상세 검색 조건과 권한 모델 고도화.
 - 이메일 발송 provider 연결.
 - 중복 후보 조회의 near-duplicate 알고리즘.
-- OpenAPI 문서 자동 생성.
+- `springdoc-openapi` 기반 Swagger/OpenAPI 문서화.
 - Elasticsearch provider 구현.
 
 ## 2. Module Structure
@@ -54,6 +54,7 @@ apps/api/src/main/java/com/techloghub/api/
     application/DatabasePostSearchService.java
   publicapi/
     api/
+    docs/
     application/PublicQueryService.java
     dto/
   subscription/
@@ -74,6 +75,7 @@ apps/api/src/main/java/com/techloghub/api/
 Boundary rules:
 
 - `publicapi`는 공개 DTO만 반환하며 JPA entity를 직접 노출하지 않는다.
+- `publicapi.docs`는 Swagger `*ApiDocs` interface를 둔다.
 - `subscription`은 이메일과 token hash를 소유한다. manage token 원문은 저장하지 않고 응답에도 반환하지 않는다.
 - `admin`은 `AdminAuthenticationService.requireAdmin()`으로 Bearer token을 검증한다.
 - `content`는 핵심 도메인 entity와 repository를 소유한다.
@@ -178,6 +180,8 @@ Boundary rules:
 - Subscription/admin 상태 변경은 service 단위 write transaction으로 묶는다.
 - Schema의 단일 진실 원천은 Flyway migration이다. 운영에서는 `spring.jpa.hibernate.ddl-auto=validate`만 허용한다.
 - 요청 검증은 controller DTO의 Bean Validation과 service-level existence check를 함께 사용한다.
+- Swagger 문서는 [API 문서화 기준](api-documentation-convention)을 따른다.
+- 새 API는 같은 PR에서 docs interface, DTO schema, success example, endpoint별 error group을 함께 작성한다.
 - Token은 원문 저장 금지, SHA-256 hash 저장을 MVP 기준으로 사용한다. 운영 전에는 application secret/pepper 또는 HMAC 기반 token hash로 강화한다.
 - `techlog.subscription.expose-dev-tokens=true`는 local/test 전용이다. production profile에서는 허용하지 않는다.
 - Admin password seed는 개발 편의 계정이다. production seed 제거, 초기 관리자 생성 절차, password rotation 문서가 필요하다.
@@ -357,7 +361,7 @@ Flyway policy:
 | Admin security stack | lightweight bearer session | 직접 구현 보안 로직이 커질 수 있음 | RBAC/refresh/OAuth 필요 시 Spring Security migration 작성 |
 | Email delivery | not connected | 구독 UX가 production 수준이 아님 | provider 선정 후 sender module과 retry/outbox 추가 |
 | Near duplicate | placeholder review model | 같은 글 변형이 공개될 수 있음 | fingerprint 외 title/url similarity 후보 테이블 추가 |
-| OpenAPI | manual docs only | 프론트 계약 drift 가능 | springdoc-openapi 도입 여부 결정 |
+| OpenAPI | springdoc-openapi 구현 전 | 프론트 계약 drift 가능 | docs interface, DTO schema, error example 추가 |
 | Production seed admin | dev seed | 보안 사고 위험 | 운영 bootstrap 절차와 seed 제거 migration 준비 |
 
 ## 8. Review Checklist

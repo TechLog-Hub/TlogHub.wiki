@@ -9,6 +9,7 @@
 ## 설계
 
 - [API와 도메인](api-and-domain)
+- [API 문서화 기준](api-documentation-convention)
 - [기술 스펙](technical-specs)
 - [아키텍처와 실행](architecture-and-setup)
 

@@ -6,11 +6,14 @@
 - 메인 repo에는 `docs/`를 두지 않는다.
 - 요구사항, 설계, API, 화면, 운영 계획, 트러블슈팅은 Wiki에 작성한다.
 - repo에는 실행 코드, 설정, 테스트, README의 Wiki 링크만 둔다.
+- API 문서화 기준과 화면/API 의미는 Wiki에 둔다.
+- Swagger/OpenAPI 생성 코드와 schema annotation은 메인 repo에 둔다.
 
 ## 예외
 
 - 코드와 함께 버전 관리되어야 하는 짧은 설명은 가까운 `README.md`에 둔다.
 - API schema, migration, seed, fixture처럼 실행에 필요한 파일은 코드 저장소에 둔다.
+- `springdoc-openapi` 설정, Swagger docs interface, OpenAPI 검증 테스트는 코드 저장소에 둔다.
 - 대용량 디자인 원본이나 검토 스냅샷은 별도 보관 위치를 사용하고, Wiki에는 링크와 검토 기준만 남긴다.
 
 ## 작업 규칙
@@ -30,6 +33,7 @@ Techlog Hub에서는 프로젝트 규칙이 이를 덮어쓴다.
 - 공통 규칙의 `docs/plan/` 역할은 Wiki의 [계획과 검토](plans-and-reviews)가 맡는다.
 - 공통 규칙의 `docs/troubleshooting/` 역할은 Wiki 트러블슈팅 페이지가 맡는다.
 - 공통 규칙의 `docs/spec/` 역할은 Wiki의 [기술 스펙](technical-specs)과 [화면 디자인](screen-design)이 맡는다.
+- Spring Swagger, Controller, Repository 같은 공통 구현 컨벤션은 하네스 공통 문서를 따르고, T-Log 적용 기준은 Wiki에 남긴다.
 
 ## 확인
 
