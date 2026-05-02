@@ -87,7 +87,7 @@
 ## 보류한 결정
 
 - `ai_summary`의 “글당 current summary 최대 1개”는 PostgreSQL partial unique index로 강제하는 것이 가장 자연스럽다. H2 호환 schema 검증을 유지하기 위해 이번 V1 migration에서는 `version_no` unique와 entity/service 전이 규칙으로 시작한다.
-- repository interface는 이번 작업 범위에서 제외했다. 다음 단계의 공개 조회/관리자/배치 use case에서 필요한 query 형태가 확정될 때 함께 작성한다.
+- repository interface는 후속 작업에서 별도 구현했다. 상세 내용은 [Repository 구현 노트](repository-implementation)를 기준으로 확인한다.
 - seed data는 schema와 repository query가 확정되는 다음 persistence 작업에서 추가한다.
 
 ## 검증 기준

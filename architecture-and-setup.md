@@ -7,4 +7,5 @@
 - [백엔드 구조와 언어 결정](decision-backend-structure-language)
 - [백엔드 의존성 관리](convention-backend-dependency-management)
 - [도메인 엔티티 구현 노트](domain-entity-implementation)
+- [Repository 구현 노트](repository-implementation)
 - [로컬 실행](local-run-web-api)

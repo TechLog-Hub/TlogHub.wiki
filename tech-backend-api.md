@@ -18,10 +18,11 @@ MVP 목표 구현 범위:
 - ERD 기준 1차 domain entity와 Flyway V1 schema.
 - `BaseEntity` 기반 audit/version 필드.
 - `DomainEntityMappingTests`를 통한 Flyway schema와 JPA mapping 검증.
+- content/subscription/admin 1차 Spring Data JPA repository interface.
+- `ContentRepositoryTests`, `SubscriptionRepositoryTests`, `AdminRepositoryTests`를 통한 repository query 검증.
 
 향후 보완 범위:
 
-- repository interface와 query use case 구현.
 - public/subscription/admin API 실제 구현.
 - seed 기업/소스/글/요약/관리자 계정.
 - 관리자 API의 상세 검색 조건과 권한 모델 고도화.
