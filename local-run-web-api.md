@@ -18,20 +18,56 @@ npm run dev
 
 ## Api
 
+Windows PowerShell:
+
 ```powershell
 cd apps/api
+.\mvnw.cmd test
 .\mvnw.cmd spring-boot:run
 ```
 
+macOS/Linux:
+
+```bash
+cd apps/api
+./mvnw test
+./mvnw spring-boot:run
+```
+
 기본적으로 Spring Boot API는 `http://localhost:8080`에서 실행된다.
+Actuator health endpoint는 `http://localhost:8080/actuator/health`다.
+
+## Api Smoke Test
+
+API 서버 실행 후 다음 응답을 확인한다.
+
+```bash
+curl http://localhost:8080/actuator/health
+```
+
+정상 응답:
+
+```json
+{"status":"UP"}
+```
 
 ## Validation
+
+Root hook 검증:
+
+```bash
+npm run validate:repo
+```
+
+Web 검증:
 
 ```bash
 cd apps/web
 npm run lint
 npm run build
 ```
+
+API 검증:
 
 ```powershell
 cd apps/api
