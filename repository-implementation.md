@@ -48,9 +48,13 @@ Repository는 API/서비스 구현 전에 persistence 조회 계약을 먼저 �
 - 중복 검사는 `existsBy...` 메서드로 제공한다.
 - 연관 엔티티 ID/slug 조회는 Spring Data 파서 의도를 명확히 하기 위해 `_` 구분자를 사용한다.
 - 상세 조회처럼 N+1 가능성이 있는 조회는 `@EntityGraph`를 사용한다.
+- `@EntityGraph`는 상세 조회에서도 기본적으로 `ManyToOne`, `OneToOne`까지만 우선 적용한다.
+- 다중 collection은 Cartesian product 위험이 있으므로 global batch fetch 또는 2-step 조회로 처리한다.
 - 공개 글 목록은 사용자 화면용 조회이므로 entity page 대신 QueryDSL projection을 사용한다.
 - 공개 글 목록의 keyword는 MVP에서 제목 기준 token AND로 처리한다.
 - 검색엔진 수준의 relevance, 요약 본문 검색, Elasticsearch 전환 경계는 후속 `search` 계층에서 처리한다.
+- worker polling처럼 여러 인스턴스가 같은 row를 claim할 수 있는 조회는 pessimistic lock과 skip locked 정책을 함께 검토한다.
+- 필터와 정렬이 함께 쓰이는 고빈도 조회는 migration과 entity annotation에 복합 인덱스를 함께 반영한다.
 - Repository 상세 작성 기준은 하네스 `Spring Repository Design Convention`을 따른다.
 
 ## Persistence Context 기준
@@ -84,6 +88,29 @@ MVP repository는 단순 단건/중복/상태 조회에는 파생 쿼리와 `@En
 
 `findAll()`은 운영 API에서 사용하지 않는다.
 작은 코드 테이블도 `findByActiveTrueOrderBy...`처럼 조건과 정렬을 명시한다.
+
+현재 기본 batch fetch 설정:
+
+```yaml
+spring:
+  jpa:
+    properties:
+      hibernate:
+        default_batch_fetch_size: 50
+```
+
+## 인덱스 기준
+
+PR review에서 지적된 고빈도 조회 인덱스는 초기 schema에 반영했다.
+
+| 조회 | 인덱스 |
+| --- | --- |
+| 공개 최신 글 목록 | `idx_archived_post_visibility_published (visibility_state, published_at, id)` |
+| 기업 목록 | `idx_company_status_name_ko (status, name_ko)` |
+| 알림 발송 대상 claim | `idx_notification_event_status_requested (status, requested_at)` |
+| 관리자 감사 로그 target 조회 | `idx_admin_audit_log_target_created (target_type, target_id, created_at)` |
+
+초기 schema가 아직 배포되지 않은 PR 단계라 별도 `V2` migration 대신 `V1__create_core_domain_tables.sql`을 수정했다.
 
 ## 주요 조회 계약
 
