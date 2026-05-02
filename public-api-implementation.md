@@ -35,10 +35,24 @@ common/
     PageResponse.java
   error/
     ErrorCode.java
+    ErrorLogLevel.java
     CommonErrorCode.java
     BusinessException.java
     ErrorResponse.java
+    FieldErrorResponse.java
+    FieldErrorMapper.java
+    ErrorResponseFactory.java
+    TraceIdResolver.java
     GlobalExceptionHandler.java
+  util/
+    StringNormalizer.java
+    CollectionSupport.java
+    EnumParser.java
+    UrlSupport.java
+    SlugSupport.java
+    CryptoSupport.java
+    MaskingSupport.java
+    KeySupport.java
 ```
 
 ## Controller 기준
@@ -89,7 +103,13 @@ common/
 {
   "code": "INVALID_REQUEST",
   "message": "요청 값이 올바르지 않습니다.",
-  "errors": []
+  "errors": [
+    {
+      "field": "size",
+      "reason": "Integer 형식으로 입력해 주세요."
+    }
+  ],
+  "traceId": "optional"
 }
 ```
 
@@ -97,9 +117,13 @@ common/
 
 | Code | HTTP | 발생 조건 |
 | --- | --- | --- |
-| `INVALID_REQUEST` | 400 | page, size, sort, binding 오류 |
+| `INVALID_REQUEST` | 400 | page, size, sort, binding, type mismatch, malformed body 오류 |
 | `PUBLIC_POST_NOT_FOUND` | 404 | slug가 없거나 공개 상태가 아닌 글 |
+| `METHOD_NOT_ALLOWED` | 405 | 지원하지 않는 HTTP method |
+| `UNSUPPORTED_MEDIA_TYPE` | 415 | 지원하지 않는 Content-Type |
 | `INTERNAL_ERROR` | 500 | 예상하지 못한 서버 오류 |
+
+공통 오류 응답은 `code`, `message`를 기본 contract로 사용한다. `errors`는 validation/binding 오류가 있을 때만 포함하고, `traceId`는 MDC에 `traceId` 또는 `requestId`가 있을 때만 포함한다. 내부 exception class, stack trace, SQL, token, secret, full email은 응답하지 않는다.
 
 ## 테스트
 

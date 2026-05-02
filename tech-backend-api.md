@@ -202,22 +202,37 @@ Boundary rules:
 
 | Field | Example | Rule |
 | --- | --- | --- |
-| `code` | `BAD_REQUEST` | `ErrorCode` enum 이름 |
+| `code` | `INVALID_REQUEST` | `ErrorCode.code()` 값. 프론트 분기 기준 |
 | `message` | `요청 값이 올바르지 않습니다.` | 사용자/운영자가 이해할 수 있는 짧은 메시지 |
-| `timestamp` | ISO-8601 instant | 서버 생성 시각 |
-| `details` | `{ "email": "must be valid" }` | validation field별 메시지. 내부 stack trace 노출 금지 |
+| `errors` | `[{ "field": "page", "reason": "Integer 형식으로 입력해 주세요." }]` | validation/binding field별 메시지. 값이 없으면 생략 |
+| `traceId` | `optional` | MDC의 `traceId` 또는 `requestId`. 값이 없으면 생략 |
 
 HTTP status mapping:
 
 | ErrorCode | HTTP | Usage |
 | --- | --- | --- |
-| `BAD_REQUEST` | 400 | validation 실패, 잘못된 enum/path/query |
-| `NOT_FOUND` | 404 | 공개되지 않은 글, 없는 기업/태그/source/post |
+| `INVALID_REQUEST` | 400 | validation 실패, binding 실패, 잘못된 enum/path/query, malformed JSON |
+| `RESOURCE_NOT_FOUND` | 404 | domain code가 필요 없는 공통 not found |
+| `PUBLIC_POST_NOT_FOUND` | 404 | 공개되지 않은 글 또는 없는 공개 글 |
 | `UNAUTHORIZED` | 401 | 관리자 Bearer token 없음 또는 invalid |
 | `FORBIDDEN` | 403 | 향후 RBAC에서 권한 부족 |
 | `CONFLICT` | 409 | 현재 상태에서 실행할 수 없는 변경 또는 batch launch 실패 |
-| `EXTERNAL_PROVIDER_FAILED` | 502 | OpenAI, Elasticsearch 등 외부 provider 실패 |
+| `METHOD_NOT_ALLOWED` | 405 | HTTP method 불일치 |
+| `UNSUPPORTED_MEDIA_TYPE` | 415 | request content type 불일치 |
+| `TOO_MANY_REQUESTS` | 429 | rate limit |
+| `EXTERNAL_SERVICE_UNAVAILABLE` | 503 | OpenAI, Elasticsearch 등 외부 provider 실패 |
 | `INTERNAL_ERROR` | 500 | 예상하지 못한 서버 오류 |
+
+노출 금지:
+
+- exception class name
+- stack trace
+- SQL, table, column, query
+- token, password, secret, full email, phone number
+- upstream raw error body
+- fallback `Exception#getMessage()`
+
+공통 utility는 `common.util`에 둔다. 현재 구현 범위는 문자열 정규화, collection helper, enum parser, URL 정규화, slug 검증/생성, SHA-256/HMAC, masking, cache key 생성이다. 특정 도메인 정책이 들어가는 helper는 `common.util`에 두지 않고 해당 feature package에 둔다.
 
 API versioning:
 
