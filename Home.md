@@ -15,6 +15,7 @@
 ## 운영
 
 - [문서 정책](documentation-policy)
+- [저장소 워크플로우](repository-workflow)
 - [계획과 검토](plans-and-reviews)
 - [레퍼런스](references-content-aggregation-benchmark)
 - [백엔드 WIP 검토](backend-wip-review)
