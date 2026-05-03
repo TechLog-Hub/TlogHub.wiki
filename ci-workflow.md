@@ -3,7 +3,7 @@
 ## 목적
 
 Techlog Hub의 PR 품질 게이트를 정의한다.
-목표는 PR마다 repository policy, unit test, integration test, 빠른 security scan을 병렬로 실행하고, 모든 job이 끝난 뒤 Discord로 결과를 알리는 것이다.
+목표는 PR마다 repository policy, unit test, integration test, web build, 빠른 security scan을 병렬로 실행하고, 모든 job이 끝난 뒤 Discord로 결과를 알리는 것이다.
 
 ## 기본 방향
 
@@ -22,6 +22,7 @@ Techlog Hub의 PR 품질 게이트를 정의한다.
 | PR CI `policy-check` | PR 생성/갱신 | repository policy 검증 |
 | PR CI `unit-test` | PR 생성/갱신 | JUnit `integration` tag 제외 테스트 |
 | PR CI `integration-test` | PR 생성/갱신 | JUnit `integration` tag 테스트 |
+| PR CI `web-build` | PR 생성/갱신 | Next.js 관리자 프론트 typecheck와 production build |
 | PR CI `security-scan` | PR 생성/갱신 | dependency review 중심 빠른 보안 검사 |
 | PR CI `notify-discord` | 모든 PR job 완료 후 | Discord webhook 결과 알림 |
 
@@ -52,6 +53,7 @@ pull_request
   -> policy-check
   -> unit-test
   -> integration-test
+  -> web-build
   -> security-scan
        ↓
   notify-discord
@@ -66,7 +68,9 @@ Unit과 integration job은 compile 비용이 중복될 수 있지만, GitHub Act
 - Gradle command에는 `--build-cache`를 붙인다.
 - `unitTest`, `integrationTest`에서 확인된 `--configuration-cache`를 함께 사용한다.
 - Node script 검증 job은 `actions/setup-node`의 npm cache를 사용한다.
+- `web-build`도 `actions/setup-node`의 npm cache를 공유하고 `npm ci` 후 `web:typecheck`, `web:build`만 실행한다.
 - `.gradle`, `build`, `apps/api/build`는 Git에 커밋하지 않는다.
+- `apps/web/.next`, `apps/web/out`, `*.tsbuildinfo`는 Git에 커밋하지 않는다.
 
 ## Security 정책
 
@@ -92,7 +96,7 @@ Webhook secret이 없으면 알림 step은 skip하고 CI 자체는 실패시키�
 
 ## 운영 체크리스트
 
-- PR에서 `policy-check`, `unit-test`, `integration-test`, `security-scan`이 병렬로 실행되는가?
+- PR에서 `policy-check`, `unit-test`, `integration-test`, `web-build`, `security-scan`이 병렬로 실행되는가?
 - 모든 job 완료 후 `notify-discord`가 실행되는가?
 - `pre-push`에서 unit test만 실행되고 integration test는 PR로 넘기는가?
 - Gradle cache가 적용되어 있는가?

@@ -60,6 +60,10 @@ apps/web/src/app/
   admin/
     login/
       page.tsx
+    api/
+      auth/
+        logout/
+          route.ts
     (console)/
       layout.tsx
       page.tsx
@@ -80,6 +84,9 @@ apps/web/src/app/
 
 `admin/login`은 인증 전용 화면이다.
 `admin/(console)`은 인증이 필요한 관리자 콘솔 group이다.
+`/api/admin/auth/login`은 로그인과 cookie 발급을 담당한다.
+logout은 cookie path를 `/admin`으로 제한하기 위해 UI에서 `/admin/api/auth/logout`을 호출한다.
+`/api/admin/auth/logout`은 cookie 제거 fallback으로 유지한다.
 
 ## 모듈 구조
 
@@ -103,7 +110,6 @@ apps/web/src/
         AdminTopBar.tsx
         AdminSideNav.tsx
         AdminStatusBadge.tsx
-        AdminTable.tsx
         AdminPagination.tsx
         AdminEmptyState.tsx
         AdminErrorState.tsx
@@ -124,6 +130,7 @@ apps/web/src/
         admin-date.ts
         admin-status.ts
         admin-query-string.ts
+        admin-view-mapper.ts
   shared/
     api/
       api-error.ts
@@ -131,7 +138,6 @@ apps/web/src/
       Button.tsx
       Input.tsx
       Badge.tsx
-      ToastProvider.tsx
 ```
 
 ## 의존성 경계
@@ -197,6 +203,9 @@ sequenceDiagram
 | `sameSite` | `lax` |
 | `path` | `/admin` |
 | 만료 | Spring `expiresAt` 기준 |
+
+`/admin` path cookie는 `/api/**` route handler 요청에는 자동 전송되지 않는다.
+따라서 실제 로그아웃 UI는 `/admin/api/auth/logout`을 호출해 Spring logout API까지 처리하고, `/api/admin/auth/logout`은 cookie 제거 fallback으로만 둔다.
 
 금지:
 
