@@ -214,8 +214,10 @@ entry 필수값:
 ## Transaction 정책
 
 - 전체 job 하나의 대형 트랜잭션으로 묶지 않는다.
+- `collectFeedsStep`의 tasklet transaction은 DB connection을 점유하지 않는 resourceless transaction으로 둔다.
 - source 하나를 처리할 때 `CollectionRun`을 시작한다.
 - source 처리 성공/실패는 source 단위로 커밋한다.
+- source별 DB 변경은 별도 transaction으로 처리하고, 외부 feed HTTP 호출은 DB transaction 밖에서 수행한다.
 - 한 source 실패가 다른 source 수집을 막지 않는다.
 - 같은 source 내부 entry 중 일부가 유효하지 않으면 해당 entry만 skip하고 run 실패로 보지 않는다.
 - feed 자체를 읽을 수 없으면 source run 실패로 기록한다.
@@ -266,6 +268,7 @@ Spring Batch metadata table은 Flyway migration으로 관리한다. 현재 `V3`�
 | entry 필수값 부족 | structured log | source 품질 확인 |
 | duplicate skip | metric/log | 없음 |
 | job 중복 실행 거절 | admin response, log | 기존 실행 완료 대기 |
+| 관리자 수동 실행 | async `JobExecution` 반환 | execution ID로 상태 추적 |
 
 로그 금지:
 
