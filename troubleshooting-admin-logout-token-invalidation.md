@@ -5,7 +5,7 @@
 - Project: Techlog Hub
 - First Recorded: 2026-05-03 23:14
 - Last Updated: 2026-05-03 23:24
-- Commit ID: b024f49
+- Commit ID: ed1840e
 - Environment: local
 - Related Plan: [관리자 프론트 구현 설계](admin-frontend-implementation-spec)
 - Related Docs: [2026-05-03 Log](log-2026-05-03)
@@ -59,4 +59,4 @@
 
 ## References / Appendix
 
-- Hub PR #11: https://github.com/TechLog-Hub/TlogHub/pull/11
+- Hub PR #12: https://github.com/TechLog-Hub/TlogHub/pull/12
