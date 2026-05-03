@@ -50,6 +50,8 @@ RSS Batch Worker 1차 PR의 목표는 자동 데이터 주입이다.
 
 Branch: `feat/rss-batch-worker`
 
+PR: [#13 RSS 수집 워커 추가](https://github.com/TechLog-Hub/TlogHub/pull/13)
+
 작업:
 
 - Gradle 의존성 추가
