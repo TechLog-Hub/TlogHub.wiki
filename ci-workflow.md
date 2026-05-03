@@ -20,7 +20,7 @@ Techlog Hub의 PR 품질 게이트를 정의한다.
 | `commit-msg` | commit message 작성 시 | `npm run validate:commit-message -- "$1"` |
 | `pre-push` | push 전 | `npm run validate:repo`, `npm run test:unit` |
 | PR CI `policy-check` | PR 생성/갱신 | repository policy 검증 |
-| PR CI `unit-test` | PR 생성/갱신 | JUnit `unit` tag 테스트 |
+| PR CI `unit-test` | PR 생성/갱신 | JUnit `integration` tag 제외 테스트 |
 | PR CI `integration-test` | PR 생성/갱신 | JUnit `integration` tag 테스트 |
 | PR CI `security-scan` | PR 생성/갱신 | dependency review 중심 빠른 보안 검사 |
 | PR CI `notify-discord` | 모든 PR job 완료 후 | Discord webhook 결과 알림 |
@@ -34,14 +34,14 @@ Techlog Hub의 PR 품질 게이트를 정의한다.
 
 현재 MVP에서는 Spring annotation이 붙은 테스트를 모두 `integration`으로 분류한다.
 순수 Java 테스트만 `unit`으로 둔다.
-`*Tests.java` 파일은 반드시 JUnit `@Tag`를 선언해야 하며, repository policy 검증에서 이를 확인한다.
+`*Test.java`, `*Tests.java` 파일은 반드시 유효한 JUnit `@Tag(unit|integration)`를 선언해야 하며, repository policy 검증에서 이를 확인한다.
 
 ## Gradle Task
 
 | Task | 책임 |
 | --- | --- |
 | `:apps:api:test` | 기본 빠른 테스트. `integration` tag 제외 |
-| `:apps:api:unitTest` | `unit` tag만 실행 |
+| `:apps:api:unitTest` | `integration` tag 제외 전체 실행 |
 | `:apps:api:integrationTest` | `integration` tag만 실행 |
 | `:apps:api:check` | unit 기본 검증과 integration test를 모두 포함 |
 
