@@ -301,3 +301,4 @@ Spring Batch metadata table은 Flyway migration으로 관리한다. 현재 `V3`�
 - [Spring Batch 5.2 Reference](https://docs.spring.io/spring-batch/reference/5.2/)
 - [Spring Boot 3.5 Reference](https://docs.spring.io/spring-boot/3.5/reference/)
 - [ROME feed parsing](https://rome.readthedocs.io/en/stable/rome/technical-docs/feed-parsing/)
+- [RSS Batch Worker PR #13 review fixes](troubleshooting-rss-batch-worker-pr13-review)
