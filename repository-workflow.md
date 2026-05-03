@@ -77,6 +77,21 @@ GitHub 메타데이터는 검색과 진행 상태 파악에 필요한 수준으�
 - priority, risk, size, release, domain label은 필요성이 생길 때만 추가한다.
 - milestone으로 이미 표현되는 정보는 label로 중복하지 않는다.
 
+## PR 제목 규칙
+
+PR 제목은 커밋 제목과 동일하게 gitmoji를 포함한다.
+
+```text
+✨ feat(admin): 관리자 인증 API 추가
+📝 docs(wiki): 작업 로그 보강
+🔧 chore(repo): 허스키 검증 규칙 수정
+```
+
+- 형식은 `gitmoji + type(scope): 한국어 명사형 요약`을 기본으로 한다.
+- scope는 의미가 분명하면 사용하고, 불필요하면 생략할 수 있다.
+- `feat: 관리자 API 추가`처럼 gitmoji가 빠진 PR 제목은 사용하지 않는다.
+- PR 생성 후 제목이 규칙과 다르면 리뷰 요청이나 완료 보고 전에 먼저 수정한다.
+
 ## 커밋 규칙
 
 커밋은 작업 의도별로 나눈다.
