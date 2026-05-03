@@ -78,15 +78,12 @@ apps/web/src/app/
       auth/
         login/
           route.ts
-        logout/
-          route.ts
 ```
 
 `admin/login`은 인증 전용 화면이다.
 `admin/(console)`은 인증이 필요한 관리자 콘솔 group이다.
 `/api/admin/auth/login`은 로그인과 cookie 발급을 담당한다.
 logout은 cookie path를 `/admin`으로 제한하기 위해 UI에서 `/admin/api/auth/logout`을 호출한다.
-`/api/admin/auth/logout`은 cookie 제거 fallback으로 유지한다.
 
 ## 모듈 구조
 
@@ -205,7 +202,8 @@ sequenceDiagram
 | 만료 | Spring `expiresAt` 기준 |
 
 `/admin` path cookie는 `/api/**` route handler 요청에는 자동 전송되지 않는다.
-따라서 실제 로그아웃 UI는 `/admin/api/auth/logout`을 호출해 Spring logout API까지 처리하고, `/api/admin/auth/logout`은 cookie 제거 fallback으로만 둔다.
+따라서 로그아웃 UI는 `/admin/api/auth/logout`을 호출해 Spring logout API까지 처리한다.
+혼동을 막기 위해 `/api/admin/auth/logout` fallback route는 두지 않는다.
 
 금지:
 
