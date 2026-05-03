@@ -27,7 +27,12 @@ MVP 첫 관리자 PR 범위는 로그인, 로그아웃, 현재 관리자 조회,
 - 로그아웃하면 session token hash와 만료 시각을 제거한다.
 - session TTL 기본값은 `techlog.admin.session-ttl=PT12H`다.
 - 비밀번호 검증은 Spring Security Crypto `BCryptPasswordEncoder`를 사용한다.
-- 전체 Spring Security filter chain은 아직 도입하지 않고, controller에서 인증 service를 명시적으로 호출한다.
+- 관리자 로그인 실패가 누적되면 계정을 일시 잠금한다.
+- 로그인 실패 제한 기본값은 `techlog.admin.max-failed-login-attempts=5`다.
+- 로그인 잠금 기본 시간은 `techlog.admin.login-lock-duration=PT15M`이다.
+- 로그인 성공, 로그인 실패, 로그인 잠금, 로그아웃은 `admin_audit_log`에 기록한다.
+- 전체 Spring Security filter chain은 아직 도입하지 않고, `HandlerInterceptor`에서 관리자 bearer token을 공통 검증한다.
+- 시간 의존 로직은 `Clock` bean을 주입받아 처리한다.
 
 ## 패키지 구조
 
@@ -43,7 +48,9 @@ admin/
     AdminSourceQueryService.java
     AdminPostQueryService.java
   config/
+    AdminAuthenticationInterceptor.java
     AdminPasswordConfiguration.java
+    AdminWebMvcConfiguration.java
   dto/
     AdminLoginRequest.java
     AdminLoginResponse.java
@@ -65,9 +72,11 @@ admin/
 session_token_hash
 session_issued_at
 session_expires_at
+failed_login_count
+login_locked_until
 ```
 
-마이그레이션은 `V2__add_admin_session_columns.sql`이다.
+마이그레이션은 `V2__add_admin_session_columns.sql`, `V3__add_admin_login_protection_columns.sql`이다.
 
 ## 관리자 소스 조회
 
@@ -111,6 +120,8 @@ Query:
   - 글 상세 조회
   - 로그아웃 후 token 무효화
   - 잘못된 비밀번호와 인증 누락 거절
+  - 로그인 실패 5회 이후 일시 잠금
+  - 로그인 성공/실패/잠금/로그아웃 감사 로그 기록
 
 ## 후속 작업
 
@@ -118,3 +129,4 @@ Query:
 - 소스 등록, 승인, 거절, 일시정지 API를 추가한다.
 - 글 게시/숨김/차단, 분류 수정 API를 추가한다.
 - 실제 Spring Security filter chain 도입 여부는 관리자 mutation API 이후 다시 판단한다.
+- 관리자 API 트래픽이 늘거나 다중 인스턴스 운영으로 전환하면 Redis 기반 session cache 또는 중앙 session store를 검토한다.
