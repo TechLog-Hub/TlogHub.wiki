@@ -12,8 +12,10 @@
 - `GET /api/v1/admin/sources`
 - `GET /api/v1/admin/posts`
 - `GET /api/v1/admin/posts/{postId}`
+- `POST /api/v1/admin/jobs/collect/run`
+- `GET /api/v1/admin/jobs/failures`
 
-이번 설계는 화면 구현, API DTO, 표시 모델, 인증 흐름, 오류 처리, 테스트 기준을 포함한다.
+이번 설계는 화면 구현, API DTO, 표시 모델, 인증 흐름, 운영 action 처리, 오류 처리, 테스트 기준을 포함한다.
 
 ## 구현 범위
 
@@ -26,6 +28,7 @@
 | 소스 목록 | `/admin/sources` | sources |
 | 글 목록 | `/admin/posts` | posts |
 | 글 상세 | `/admin/posts/[postId]` | post detail |
+| 수집 작업 | `/admin/jobs` | collect run, failures |
 
 ### MVP 제외
 
@@ -35,11 +38,13 @@
 | 글 게시, 숨김, 차단 | mutation API 미구현 |
 | 분류 수정 | mutation API 미구현 |
 | 요약 재생성 | mutation API 미구현 |
-| 실패 작업 목록과 재실행 | 운영 API 미구현 |
 | 관리자 계정 생성 UI | seed/bootstrap 정책 미확정 |
+| 실행 중 job polling | 상태 조회 API 미구현 |
+| source별 상세 실패 drill-down | source 상세 API 미구현 |
 
 MVP 화면에는 동작하지 않는 운영 액션을 기본 노출하지 않는다.
 후속 API가 붙을 영역은 문서와 컴포넌트 slot만 남긴다.
+RSS 수동 수집은 운영 API가 구현되었으므로 전역 실행과 source별 실행을 노출한다.
 
 ## Next.js 기준
 
@@ -69,10 +74,17 @@ apps/web/src/app/
       page.tsx
       sources/
         page.tsx
+      jobs/
+        page.tsx
       posts/
         page.tsx
         [postId]/
           page.tsx
+    api/
+      jobs/
+        collect/
+          run/
+            route.ts
   api/
     admin/
       auth/
@@ -84,6 +96,7 @@ apps/web/src/app/
 `admin/(console)`은 인증이 필요한 관리자 콘솔 group이다.
 `/api/admin/auth/login`은 로그인과 cookie 발급을 담당한다.
 logout은 cookie path를 `/admin`으로 제한하기 위해 UI에서 `/admin/api/auth/logout`을 호출한다.
+수집 job 실행도 cookie path를 `/admin`으로 제한한 상태에서 token을 읽어야 하므로 UI는 `/admin/api/jobs/collect/run` Route Handler를 호출한다.
 
 ## 모듈 구조
 
@@ -98,6 +111,7 @@ apps/web/src/
         admin-auth.api.ts
         admin-posts.api.ts
         admin-sources.api.ts
+        admin-jobs.api.ts
         admin-fetch.ts
       auth/
         admin-session.ts
@@ -115,6 +129,9 @@ apps/web/src/
       sources/
         AdminSourceFilters.tsx
         AdminSourceTable.tsx
+      jobs/
+        AdminCollectionRunButton.tsx
+        AdminFailureList.tsx
       posts/
         AdminPostFilters.tsx
         AdminPostTable.tsx
@@ -147,6 +164,34 @@ apps/web/src/
 | `features/admin/components/**` | 관리자 공통 UI | Spring API 직접 호출 |
 | `features/admin/*/` | 화면별 filter/table/detail | token 접근 |
 | `features/admin/types/**` | DTO와 표시 모델 | 런타임 side effect |
+
+## 운영 Action 흐름
+
+```mermaid
+sequenceDiagram
+  participant Admin as 관리자
+  participant Button as "AdminCollectionRunButton"
+  participant Route as "/admin/api/jobs/collect/run"
+  participant Cookie as "HttpOnly admin cookie"
+  participant Spring as "Spring Admin Job API"
+  participant Page as "/admin/jobs"
+
+  Admin->>Button: 수집 실행 클릭
+  Button->>Route: POST sourceId, reason
+  Route->>Cookie: token 조회
+  Route->>Spring: POST /api/v1/admin/jobs/collect/run
+  Spring-->>Route: jobName, executionId, status, requestedAt
+  Route-->>Button: 실행 접수 결과
+  Button->>Page: router.refresh()
+```
+
+규칙:
+
+- client component는 Spring API token을 직접 알 수 없다.
+- 운영 mutation은 Next Route Handler를 통해 Spring API에 위임한다.
+- Route Handler는 Spring 응답에서 token, 내부 stack trace, raw exception을 노출하지 않는다.
+- 실행 성공 후 화면은 `router.refresh()`로 최신 실패 목록과 source 수집 시각을 다시 읽는다.
+- running 상태 polling은 상태 조회 API가 생긴 뒤 추가한다.
 
 ## 인증 흐름
 
@@ -277,6 +322,26 @@ Route Handler 책임:
 - cookie token으로 Spring logout API 호출
 - Spring logout 실패 여부와 관계없이 local cookie 제거
 - 세션 만료 상태에서도 `/admin/login`으로 이동 가능하게 처리
+
+### Job Run Route Handler
+
+```ts
+// POST /admin/api/jobs/collect/run
+type AdminCollectionRunRouteRequest = {
+  sourceId?: number;
+  reason?: string;
+};
+
+type AdminCollectionRunRouteResponse = AdminJobRunDto;
+```
+
+Route Handler 책임:
+
+- HttpOnly admin cookie에서 token을 읽는다.
+- `sourceId`는 양수 number일 때만 Spring query로 전달한다.
+- `reason`이 없으면 `manual-admin-ui`를 기본값으로 사용한다.
+- Spring `409 ADMIN_BATCH_JOB_ALREADY_RUNNING`은 사용자에게 "이미 실행 중" 메시지로 표시할 수 있게 그대로 code를 반환한다.
+- 성공 응답에는 `jobName`, `executionId`, `status`, `requestedAt`만 포함한다.
 
 ## API DTO
 
@@ -431,6 +496,27 @@ export type AdminPostSearchQuery = {
 };
 ```
 
+### Job DTO
+
+```ts
+export type AdminJobRunDto = {
+  jobName: string;
+  executionId: number;
+  status: "starting" | "started" | "completed" | "failed" | "stopped" | "unknown";
+  requestedAt: string;
+};
+
+export type AdminFailureDto = {
+  collectionRunId: number;
+  sourceBlogId: number;
+  sourceName: string;
+  status: "failed";
+  startedAt: string;
+  finishedAt: string | null;
+  failureReason: string | null;
+};
+```
+
 ## 표시 모델
 
 ### Source 표시 모델
@@ -472,6 +558,25 @@ export type AdminPostRow = {
 };
 ```
 
+### Job 표시 모델
+
+```ts
+export type AdminFailureRow = {
+  id: number;
+  sourceLabel: string;
+  status: AdminStatusBadgeModel;
+  startedAtLabel: string;
+  finishedAtLabel: string;
+  failureReasonLabel: string;
+};
+
+export type AdminJobRunResult = {
+  executionLabel: string;
+  status: AdminStatusBadgeModel;
+  requestedAtLabel: string;
+};
+```
+
 ## 상태 라벨
 
 ### Source
@@ -510,6 +615,23 @@ export type AdminPostRow = {
 | `failed` | 요약 실패 | warning |
 | `hidden` | 요약 숨김 | neutral |
 
+### Job
+
+| API | Label | Tone |
+| --- | --- | --- |
+| `starting` | 시작 중 | info |
+| `started` | 실행 중 | info |
+| `completed` | 완료 | success |
+| `failed` | 실패 | danger |
+| `stopped` | 중지 | warning |
+| `unknown` | 알 수 없음 | neutral |
+
+### Collection Run
+
+| API | Label | Tone |
+| --- | --- | --- |
+| `failed` | 실패 | danger |
+
 ## URL Query
 
 ### Sources
@@ -545,6 +667,8 @@ API 호출 직전에 backend parameter로 변환한다.
 | `ADMIN_SESSION_INVALID` | 401 | 로그인 화면으로 이동 |
 | `INVALID_REQUEST` | 400 | 잘못된 필터 또는 입력값 안내 |
 | `RESOURCE_NOT_FOUND` | 404 | 대상 없음 화면 |
+| `ADMIN_BATCH_JOB_ALREADY_RUNNING` | 409 | 이미 수집 작업이 실행 중임을 안내 |
+| `ADMIN_BATCH_JOB_LAUNCH_FAILED` | 500 | 수집 작업 실행 실패와 재시도 안내 |
 | `INTERNAL_ERROR` | 500 | 일시 오류와 재시도 CTA |
 
 오류 화면에는 traceId를 기본 노출하지 않는다.
@@ -579,6 +703,7 @@ flowchart TD
 | `/admin/login` | 없음 | none |
 | `/admin` | Server layout/page | no-store |
 | `/admin/sources` | Server page | no-store |
+| `/admin/jobs` | Server page | no-store |
 | `/admin/posts` | Server page | no-store |
 | `/admin/posts/[postId]` | Server page | no-store |
 
@@ -590,6 +715,7 @@ flowchart TD
 Client Component:
 
 - 로그인 form
+- 수집 job 실행 버튼
 - 검색 input
 - 필터 select
 - 페이지네이션 click handler
@@ -601,6 +727,7 @@ Server Component:
 - console layout
 - 목록 page
 - 상세 page
+- 실패 작업 목록 page
 - 관리자 세션 확인
 - API fetch
 
@@ -622,6 +749,8 @@ Server Component:
 - 외부 원문 링크는 `target="_blank"`와 `rel="noreferrer"`를 사용한다.
 - 관리자 상세 화면에서도 token, hash, audit raw JSON은 노출하지 않는다.
 - 운영 액션 도입 시 확인 dialog와 audit 사유 입력을 기본값으로 둔다.
+- 수집 실행 사유는 내부 운영 audit 용도이며 사용자 입력을 그대로 긴 문자열로 보내지 않는다.
+- 실패 사유는 운영자가 원인을 파악할 수 있을 정도로만 표시하고 raw response body 전체는 노출하지 않는다.
 
 ## 테스트 기준
 
@@ -632,10 +761,12 @@ Server Component:
 - query parser
 - API error mapper
 - date formatter
+- job status mapper
 
 ### Component
 
 - login form validation
+- collection run button success/error/pending
 - source filter UI
 - post filter UI
 - status badge tone
@@ -646,6 +777,8 @@ Server Component:
 - login success cookie set
 - login response에서 accessToken 제거
 - logout cookie clear
+- collect run success response
+- collect run 409 response
 - Spring 401 처리
 - Spring 429 처리
 
@@ -658,6 +791,9 @@ Server Component:
 - 소스 필터 적용 시 URL query 변경
 - 글 목록 필터 적용 시 URL query 변경
 - 글 상세에서 원문 링크 제공
+- `/admin/jobs`에서 전체 수집 실행 버튼 제공
+- `/admin/sources`에서 승인된 RSS/Atom source별 수집 실행 버튼 제공
+- 수집 실패 목록에서 source, 실패 시각, 실패 사유 확인
 
 ## 구현 순서
 
@@ -672,6 +808,8 @@ Server Component:
 9. error/empty/loading 상태 구현
 10. route handler, mapper, page 테스트 작성
 11. Wiki 설계와 실제 구현 차이 검토
+12. jobs 운영 화면과 수동 수집 action 구현
+13. source별 수동 수집 action 구현
 
 ## 리뷰 체크리스트
 
@@ -682,5 +820,9 @@ Server Component:
 - [ ] 프론트 page 번호와 API page 번호 변환이 분리되어 있다.
 - [ ] 상태 badge 라벨이 API enum을 그대로 노출하지 않는다.
 - [ ] 아직 구현되지 않은 mutation action을 활성 버튼으로 노출하지 않는다.
+- [ ] 수집 실행 mutation은 `/admin/api/**` Route Handler를 통해 처리한다.
+- [ ] source별 실행 버튼은 `approved` 상태이고 feed URL이 있는 RSS/Atom source에만 활성화한다.
+- [ ] job 실행 결과는 execution ID와 상태만 노출하고 내부 parameter 전체를 노출하지 않는다.
+- [ ] batch 실패 사유는 운영자에게 필요한 범위로 표시하되 raw upstream body 전체를 노출하지 않는다.
 - [ ] traceId와 내부 오류는 기본 노출하지 않는다.
 - [ ] `npm run lint`, `npm run build`, admin E2E가 통과한다.
