@@ -34,6 +34,7 @@ Techlog Hub의 PR 품질 게이트를 정의한다.
 
 현재 MVP에서는 Spring annotation이 붙은 테스트를 모두 `integration`으로 분류한다.
 순수 Java 테스트만 `unit`으로 둔다.
+`*Tests.java` 파일은 반드시 JUnit `@Tag`를 선언해야 하며, repository policy 검증에서 이를 확인한다.
 
 ## Gradle Task
 
@@ -63,7 +64,7 @@ Unit과 integration job은 compile 비용이 중복될 수 있지만, GitHub Act
 
 - `gradle/actions/setup-gradle`로 Gradle User Home cache를 사용한다.
 - Gradle command에는 `--build-cache`를 붙인다.
-- `--configuration-cache`는 `unitTest`, `integrationTest`가 모두 통과하는 것을 확인한 뒤 사용한다.
+- `unitTest`, `integrationTest`에서 확인된 `--configuration-cache`를 함께 사용한다.
 - Node script 검증 job은 `actions/setup-node`의 npm cache를 사용한다.
 - `.gradle`, `build`, `apps/api/build`는 Git에 커밋하지 않는다.
 
