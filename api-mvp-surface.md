@@ -190,7 +190,13 @@
 
 ### 4.3 구독 관리 정보 조회
 
-- `GET /api/v1/subscriptions/manage/{manageToken}`
+- `GET /api/v1/subscriptions/manage`
+
+#### Headers
+
+```http
+Authorization: Bearer manage_token_here
+```
 
 #### Response
 
@@ -207,7 +213,13 @@
 
 ### 4.4 구독 기업 추가
 
-- `POST /api/v1/subscriptions/manage/{manageToken}/companies`
+- `POST /api/v1/subscriptions/manage/companies`
+
+#### Headers
+
+```http
+Authorization: Bearer manage_token_here
+```
 
 #### Request
 
@@ -219,11 +231,23 @@
 
 ### 4.5 구독 기업 삭제
 
-- `DELETE /api/v1/subscriptions/manage/{manageToken}/companies/{companySlug}`
+- `DELETE /api/v1/subscriptions/manage/companies/{companySlug}`
+
+#### Headers
+
+```http
+Authorization: Bearer manage_token_here
+```
 
 ### 4.6 전체 구독 해지
 
-- `POST /api/v1/subscriptions/manage/{manageToken}/unsubscribe`
+- `POST /api/v1/subscriptions/manage/unsubscribe`
+
+#### Headers
+
+```http
+Authorization: Bearer manage_token_here
+```
 
 ## 5. 관리자 인증 API
 

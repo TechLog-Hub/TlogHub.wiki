@@ -7,7 +7,7 @@ Techlog Hub API 서버는 기업 기술 블로그 아카이브의 공개 조회,
 MVP 목표 구현 범위:
 
 - 공개 조회 API: 최신 글 목록, 상세, 필터, 기업/태그 목록과 고정 필터 글 목록.
-- 구독 API: 이메일 구독 요청, 확인 토큰 검증, manage token 기반 기업 추가/삭제/해지.
+- 구독 API: 이메일 구독 요청, 확인 토큰 검증, Authorization bearer manage token 기반 기업 추가/삭제/해지.
 - 관리자 API: 로그인/로그아웃/me, 소스 등록/리뷰, 글 목록/상세/게시상태/분류/요약 재생성 요청, 실패 작업 조회, 배치 실행 요청.
 - Persistence: PostgreSQL 대상 Flyway DDL, H2 테스트 프로필, seed 기업/소스/글/요약/관리자 계정.
 
@@ -105,10 +105,10 @@ Boundary rules:
 | --- | --- | --- | --- | --- | --- |
 | `POST /api/v1/subscriptions/requests` | none | `email`, `companySlugs` | `200 SubscriptionRequestResponse` | `400` invalid email/company | 이메일 마스킹, token 원문은 local/test 외 응답 금지 |
 | `POST /api/v1/subscriptions/verify` | none | `token` | `200 SubscriptionVerifyResponse` | `400` invalid/expired/used token | token hash 비교 후 즉시 사용 처리 |
-| `GET /api/v1/subscriptions/manage/{manageToken}` | manage token | path token | `200 SubscriptionManageResponse` | `404` invalid token | manage token은 화면 표시 데이터로 반환하지 않음 |
-| `POST /api/v1/subscriptions/manage/{manageToken}/companies` | manage token | `companySlugs` | `200 SubscriptionManageResponse` | `400/404` invalid company/token | active subscriber만 변경 가능 |
-| `DELETE /api/v1/subscriptions/manage/{manageToken}/companies/{companySlug}` | manage token | path company | `200 SubscriptionManageResponse` | `404` invalid token/company | 삭제 후 남은 구독 기업 목록 반환 |
-| `POST /api/v1/subscriptions/manage/{manageToken}/unsubscribe` | manage token | none | `200 SubscriptionManageResponse` | `404` invalid token | subscriber 상태를 `UNSUBSCRIBED`로 전환 |
+| `GET /api/v1/subscriptions/manage` | `Authorization: Bearer <manageToken>` | header token | `200 SubscriptionManageResponse` | `401/404` missing/invalid token | manage token은 URL과 화면 표시 데이터로 반환하지 않음 |
+| `POST /api/v1/subscriptions/manage/companies` | `Authorization: Bearer <manageToken>` | `companySlugs` | `200 SubscriptionManageResponse` | `400/401/404` invalid company/token | active subscriber만 변경 가능 |
+| `DELETE /api/v1/subscriptions/manage/companies/{companySlug}` | `Authorization: Bearer <manageToken>` | path company | `200 SubscriptionManageResponse` | `401/404` invalid token/company | 삭제 후 남은 구독 기업 목록 반환 |
+| `POST /api/v1/subscriptions/manage/unsubscribe` | `Authorization: Bearer <manageToken>` | none | `200 SubscriptionManageResponse` | `401/404` invalid token | subscriber 상태를 `UNSUBSCRIBED`로 전환 |
 
 관리자 API는 Bearer token을 사용한다. 모든 상태 변경은 `admin_audit_log` 기록 대상이며, 실패 작업 재실행은 실제 batch/search 작업과 연결된다.
 
@@ -384,7 +384,8 @@ Flyway policy:
 - `.\gradlew.bat :apps:api:test` passes from the repository root.
 - New entity fields have matching Flyway columns.
 - Public DTOs do not expose internal token hashes, admin session hashes, or original full text.
-- Subscription responses mask email and never return manage token.
+- Subscription manage responses mask email and never return manage token.
+- Manage token must be sent through the `Authorization: Bearer <token>` header, not URL path or query string.
 - 관리자 변경 API records `admin_audit_log` for state-changing operations.
 - Search filters preserve token AND, same-group OR, cross-group AND semantics.
 

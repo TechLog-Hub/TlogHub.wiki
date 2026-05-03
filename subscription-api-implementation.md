@@ -11,10 +11,10 @@
 | --- | --- | --- |
 | `POST` | `/api/v1/subscriptions/requests` | 이메일과 기업 목록으로 구독 확인 요청 생성 |
 | `POST` | `/api/v1/subscriptions/verify` | 확인 token 검증 후 구독 활성화와 manage token 발급 |
-| `GET` | `/api/v1/subscriptions/manage/{manageToken}` | manage token 기반 구독 상태 조회 |
-| `POST` | `/api/v1/subscriptions/manage/{manageToken}/companies` | 관리 화면에서 기업 구독 추가 |
-| `DELETE` | `/api/v1/subscriptions/manage/{manageToken}/companies/{companySlug}` | 관리 화면에서 기업 구독 삭제 |
-| `POST` | `/api/v1/subscriptions/manage/{manageToken}/unsubscribe` | 전체 구독 해지 |
+| `GET` | `/api/v1/subscriptions/manage` | bearer manage token 기반 구독 상태 조회 |
+| `POST` | `/api/v1/subscriptions/manage/companies` | 관리 화면에서 기업 구독 추가 |
+| `DELETE` | `/api/v1/subscriptions/manage/companies/{companySlug}` | 관리 화면에서 기업 구독 삭제 |
+| `POST` | `/api/v1/subscriptions/manage/unsubscribe` | 전체 구독 해지 |
 
 ## 패키지 구조
 
@@ -53,6 +53,7 @@ subscription/
 - 기존 미사용 확인 요청은 새 요청 생성 시 즉시 무효화한다.
 - manage token은 verify 응답에서만 원문을 반환하고, DB에는 SHA-256 hash만 저장한다.
 - manage 조회 응답에는 manage token을 다시 포함하지 않는다.
+- manage token은 API URL path/query에 포함하지 않고 `Authorization: Bearer <token>` header로만 전달한다.
 - 이메일은 응답에서 항상 마스킹한다.
 - `techlog.subscription.expose-dev-tokens=true`일 때만 구독 요청 응답에 verification token을 포함한다.
 - production에서는 `TECHLOG_SUBSCRIPTION_EXPOSE_DEV_TOKENS=false`를 유지해야 한다.
@@ -66,6 +67,7 @@ subscription/
 - verify token이 없거나 이미 사용됐으면 `SUBSCRIPTION_VERIFICATION_TOKEN_INVALID`로 응답한다.
 - 만료 token은 `SUBSCRIPTION_VERIFICATION_TOKEN_EXPIRED`로 응답한다.
 - manage token이 없거나 subscriber가 active가 아니면 `SUBSCRIPTION_MANAGE_TOKEN_NOT_FOUND`로 응답한다.
+- `Authorization` header가 없거나 bearer 형식이 아니면 `UNAUTHORIZED`로 응답한다.
 
 ## Repository 사용 기준
 
@@ -73,6 +75,8 @@ subscription/
 - manage 응답의 기업 목록은 `CompanySubscriptionRepository.findBySubscriber_IdAndActiveTrueOrderByCompany_NameKoAsc`로 기업 fetch와 정렬을 함께 처리한다.
 - 전체 해지는 subscriber의 모든 `CompanySubscription`을 조회한 뒤 비활성화한다.
 - pending 구독 교체 시 기존 inactive 구독을 삭제하고 flush한 뒤 새 pending 구독을 저장해 unique 충돌을 피한다.
+- 신규 subscriber 생성은 email unique 충돌 가능성을 고려해 `saveAndFlush` 후 `DataIntegrityViolationException` 발생 시 기존 subscriber를 재조회한다.
+- 기업 구독 추가와 pending 구독 교체는 기존 구독 목록을 한 번에 조회한 뒤 in-memory map으로 비교해 루프 내부 단건 조회를 피한다.
 
 ## 테스트
 

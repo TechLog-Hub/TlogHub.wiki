@@ -23,7 +23,7 @@
 | Search | ES provider가 token AND parity를 만족하는 것처럼 읽힐 수 있음 | 현재 ES는 `multi_match` 기반 preview이며 Step 3 전 token별 `must` 보정 필요하다고 명시 |
 | Repository README | API가 샘플 큐레이션 골격이라고 설명 | Flyway/JPA 기반 API, Batch Worker, Search 추상화 상태로 갱신 |
 | Architecture doc | `CurationController` 샘플 API를 런타임 경계로 설명 | `PublicPostController`, `BatchJobConfiguration` 기준으로 수정 |
-| Web page spec | 구독 전체 해지 endpoint가 `DELETE /manage/{token}`으로 표기됨 | 실제 `POST /manage/{manageToken}/unsubscribe`로 수정 |
+| Web page spec | 구독 전체 해지 endpoint가 `DELETE /manage/{token}`으로 표기됨 | 실제 API는 `POST /api/v1/subscriptions/manage/unsubscribe` + `Authorization: Bearer <manageToken>`로 수정 |
 
 ## 3. Added Detail
 

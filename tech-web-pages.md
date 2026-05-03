@@ -596,10 +596,11 @@ sequenceDiagram
 
 #### 데이터 조회와 mutation
 
-- 조회: `GET /api/v1/subscriptions/manage/{manageToken}`
-- 추가: `POST /api/v1/subscriptions/manage/{manageToken}/companies`
-- 삭제: `DELETE /api/v1/subscriptions/manage/{manageToken}/companies/{companySlug}`
-- 전체 해지: `POST /api/v1/subscriptions/manage/{manageToken}/unsubscribe`
+- 조회: `GET /api/v1/subscriptions/manage`
+- 추가: `POST /api/v1/subscriptions/manage/companies`
+- 삭제: `DELETE /api/v1/subscriptions/manage/companies/{companySlug}`
+- 전체 해지: `POST /api/v1/subscriptions/manage/unsubscribe`
+- 프론트 route의 `{manageToken}`은 API path에 다시 넣지 않고 `Authorization: Bearer <manageToken>` header로 전달한다.
 
 #### 표시 정보
 
