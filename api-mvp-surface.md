@@ -264,19 +264,52 @@ Authorization: Bearer manage_token_here
 }
 ```
 
+#### Response
+
+```json
+{
+  "accessToken": "admin_session_token",
+  "tokenType": "Bearer",
+  "expiresAt": "2026-05-04T12:00:00Z",
+  "admin": {
+    "id": 1,
+    "email": "admin@techloghub.local",
+    "role": "admin"
+  }
+}
+```
+
 ### 5.2 관리자 로그아웃
 
 - `POST /api/v1/admin/auth/logout`
 
+#### Headers
+
+```http
+Authorization: Bearer admin_session_token
+```
+
 ### 5.3 현재 관리자 조회
 
 - `GET /api/v1/admin/auth/me`
+
+#### Headers
+
+```http
+Authorization: Bearer admin_session_token
+```
 
 ## 6. 관리자 소스 API
 
 ### 6.1 소스 목록 조회
 
 - `GET /api/v1/admin/sources`
+
+#### Headers
+
+```http
+Authorization: Bearer admin_session_token
+```
 
 #### Query parameters
 
@@ -308,6 +341,12 @@ Authorization: Bearer manage_token_here
 
 - `GET /api/v1/admin/posts`
 
+#### Headers
+
+```http
+Authorization: Bearer admin_session_token
+```
+
 #### Query parameters
 
 - `visibilityState`
@@ -319,6 +358,12 @@ Authorization: Bearer manage_token_here
 ### 7.2 글 상세 조회
 
 - `GET /api/v1/admin/posts/{postId}`
+
+#### Headers
+
+```http
+Authorization: Bearer admin_session_token
+```
 
 ### 7.3 게시 상태 변경
 

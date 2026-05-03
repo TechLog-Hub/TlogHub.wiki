@@ -110,15 +110,15 @@ Boundary rules:
 | `DELETE /api/v1/subscriptions/manage/companies/{companySlug}` | `Authorization: Bearer <manageToken>` | path company | `200 SubscriptionManageResponse` | `401/404` invalid token/company | 삭제 후 남은 구독 기업 목록 반환 |
 | `POST /api/v1/subscriptions/manage/unsubscribe` | `Authorization: Bearer <manageToken>` | none | `200 SubscriptionManageResponse` | `401/404` invalid token | subscriber 상태를 `UNSUBSCRIBED`로 전환 |
 
-관리자 API는 Bearer token을 사용한다. 모든 상태 변경은 `admin_audit_log` 기록 대상이며, 실패 작업 재실행은 실제 batch/search 작업과 연결된다.
+관리자 API는 `Authorization: Bearer <accessToken>`을 사용한다. 현재 MVP 인증 구현은 full Spring Security filter chain이 아니라 `AdminAuthenticationService`가 controller에서 명시적으로 token을 검증하는 방식이다. 모든 상태 변경은 `admin_audit_log` 기록 대상이며, 실패 작업 재실행은 실제 batch/search 작업과 연결된다.
 
 | API Group | Auth | Success | 핵심 책임 | Audit |
 | --- | --- | --- | --- | --- |
-| `/api/v1/admin/auth/login` | none | `200 AdminLoginResponse` | seed/admin 계정 로그인, session token 발급 | no |
+| `/api/v1/admin/auth/login` | none | `200 AdminLoginResponse` | admin 계정 로그인, session token 발급 | no |
 | `/api/v1/admin/auth/logout`, `/me` | bearer | `200 empty`, `200 AdminMeResponse` | session 폐기, 현재 관리자 확인 | logout yes |
-| `/api/v1/admin/sources` | bearer | `200 List<AdminSourceResponse>`, `200 AdminSourceResponse` | source 목록, 등록 | create yes |
+| `/api/v1/admin/sources` | bearer | `200 PageResponse<AdminSourceListItemResponse>` | source 목록 조회 | no |
 | `/api/v1/admin/sources/{sourceId}/review` | bearer | `200 AdminSourceResponse` | 승인, 일시정지, 거절 | yes |
-| `/api/v1/admin/posts` | bearer | `200` | 운영자용 글 목록/상세 | no |
+| `/api/v1/admin/posts`, `/posts/{id}` | bearer | `200 PageResponse<AdminPostListItemResponse>`, `200 AdminPostDetailResponse` | 운영자용 글 목록/상세 | no |
 | `/api/v1/admin/posts/{id}/visibility` | bearer | `200` | 게시/숨김/차단 | yes |
 | `/api/v1/admin/posts/{id}/classification` | bearer | `200` | 직군/태그 수동 보정 | yes |
 | `/api/v1/admin/posts/{postId}/summary/regenerate` | bearer | `200 AdminPostResponse` | 요약 재생성 요청 | yes |
@@ -366,7 +366,7 @@ Flyway policy:
 | Admin Auth | login happy path | wrong password, expired session, logout invalidation, audit side effect |
 | Admin Content | endpoint implementation exists | visibility transition, classification overwrite, duplicate candidate, summary regenerate request |
 | Persistence | Flyway migration + H2 compatibility test | PostgreSQL Testcontainers, unique constraint/idempotency, migration repeatability |
-| Security | token hash not exposed in DTO | production profile guard for dev token exposure, password policy, admin RBAC decision |
+| Security | token hash not exposed in DTO, admin session token hash only stored | production profile guard for dev token exposure, password policy, admin RBAC decision |
 | Search Contract | DB provider through public API | provider parity test between DB and ES fixture once ES is enabled |
 
 ## 7. Open Design Decisions

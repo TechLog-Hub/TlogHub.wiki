@@ -6,6 +6,7 @@
 - [MVP API 표면](api-mvp-surface)
 - [공개 조회 API 구현 노트](public-api-implementation)
 - [구독 API 구현 노트](subscription-api-implementation)
+- [관리자 API 구현 노트](admin-api-implementation)
 - [API 문서화 기준](api-documentation-convention)
 
 ## 도메인
