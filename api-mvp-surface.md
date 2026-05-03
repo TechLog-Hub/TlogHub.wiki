@@ -160,9 +160,12 @@
 ```json
 {
   "requestAccepted": true,
-  "maskedEmail": "u***@example.com"
+  "maskedEmail": "u***@example.com",
+  "verificationToken": "local_test_only_token"
 }
 ```
+
+`verificationToken`은 local/test 환경에서만 노출한다. 운영 응답에는 포함하지 않는다.
 
 ### 4.2 구독 확인 처리
 
@@ -193,7 +196,7 @@
 
 ```json
 {
-  "email": "user@example.com",
+  "maskedEmail": "u***@example.com",
   "status": "active",
   "companies": [
     { "slug": "naver", "name": "네이버" },

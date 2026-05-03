@@ -538,7 +538,7 @@ sequenceDiagram
 #### 데이터 조회와 mutation
 
 - 기업 선택 목록: `GET /api/v1/public/companies` 또는 `GET /api/v1/public/filters`
-- 구독 생성 요청: `POST /api/v1/subscriptions`
+- 구독 생성 요청: `POST /api/v1/subscriptions/requests`
 
 #### 주요 UI 영역
 

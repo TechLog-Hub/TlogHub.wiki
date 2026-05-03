@@ -104,9 +104,9 @@ Boundary rules:
 | API | Auth | 주요 Query/Body | Success | Error | 보안 정책 |
 | --- | --- | --- | --- | --- | --- |
 | `POST /api/v1/subscriptions/requests` | none | `email`, `companySlugs` | `200 SubscriptionRequestResponse` | `400` invalid email/company | 이메일 마스킹, token 원문은 local/test 외 응답 금지 |
-| `POST /api/v1/subscriptions/verify` | none | `verificationToken` | `200 SubscriptionVerifyResponse` | `400` invalid/expired/used token | token hash 비교 후 즉시 사용 처리 |
+| `POST /api/v1/subscriptions/verify` | none | `token` | `200 SubscriptionVerifyResponse` | `400` invalid/expired/used token | token hash 비교 후 즉시 사용 처리 |
 | `GET /api/v1/subscriptions/manage/{manageToken}` | manage token | path token | `200 SubscriptionManageResponse` | `404` invalid token | manage token은 화면 표시 데이터로 반환하지 않음 |
-| `POST /api/v1/subscriptions/manage/{manageToken}/companies` | manage token | `companySlug` | `200 SubscriptionManageResponse` | `400/404` invalid company/token | active subscriber만 변경 가능 |
+| `POST /api/v1/subscriptions/manage/{manageToken}/companies` | manage token | `companySlugs` | `200 SubscriptionManageResponse` | `400/404` invalid company/token | active subscriber만 변경 가능 |
 | `DELETE /api/v1/subscriptions/manage/{manageToken}/companies/{companySlug}` | manage token | path company | `200 SubscriptionManageResponse` | `404` invalid token/company | 삭제 후 남은 구독 기업 목록 반환 |
 | `POST /api/v1/subscriptions/manage/{manageToken}/unsubscribe` | manage token | none | `200 SubscriptionManageResponse` | `404` invalid token | subscriber 상태를 `UNSUBSCRIBED`로 전환 |
 
