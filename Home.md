@@ -5,6 +5,7 @@
 - [제품 요구사항](product-requirements)
 - [화면 디자인](screen-design)
 - [프론트 요구사항](frontend-requirements)
+- [관리자 프론트 구현 설계](admin-frontend-implementation-spec)
 
 ## 설계
 

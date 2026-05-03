@@ -7,4 +7,5 @@
 - [탐색 페이지](design-exploration-pages)
 - [구독 페이지](design-subscription-pages)
 - [관리자 페이지](design-admin-pages)
+- [관리자 프론트 화면 설계](admin-frontend-screen-design-spec)
 - [통합 디자인 스펙](design-consolidated-spec)

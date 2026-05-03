@@ -621,6 +621,8 @@ sequenceDiagram
 
 운영자가 수집 소스, 글 게시 상태, 요약 실패, 태그 보정을 관리한다.
 
+상세 구현 설계는 [관리자 프론트 구현 설계](admin-frontend-implementation-spec)와 [관리자 프론트 화면 설계](admin-frontend-screen-design-spec)를 기준으로 한다.
+
 #### 대상 라우트
 
 - `/admin/login`
