@@ -8,16 +8,18 @@ MVP의 1차 목표는 데이터 주입이다. AI 요약, 알림 후보, Elastics
 
 ## 현재 상태
 
-현재 `develop` 기준 구현 상태:
+2026-05-04 `feat/rss-batch-worker` 구현 상태:
 
-- `apps/api` 안에 `worker` 패키지 경계만 있다.
-- Spring Batch 의존성이 없다.
-- ROME RSS/Atom parser 의존성이 없다.
-- Spring Batch metadata migration이 없다.
-- Batch job, scheduler, admin job 실행 API가 없다.
-- `application.yml`에 `spring.batch.*`, `techlog.batch.*` 설정이 없다.
+- Spring Batch 기반 `rssFeedCollectionJob`과 `collectFeedsStep`이 추가됐다.
+- ROME 기반 RSS/Atom parser가 추가됐다.
+- Spring Batch metadata table은 Flyway `V4` migration으로 관리한다.
+- `spring.batch.job.enabled=false`로 앱 시작 자동 실행을 막는다.
+- scheduler는 `techlog.batch.schedule-enabled=true`일 때만 생성된다.
+- 관리자 API에서 전체 승인 source 또는 단일 source 수집 job을 실행할 수 있다.
+- 관리자 API에서 최근 수집 실패 이력을 조회할 수 있다.
+- 신규 글은 `DRAFT` 상태로 저장하고 자동 게시하지 않는다.
 
-이미 준비된 도메인 기반:
+기존 도메인 기반:
 
 - `SourceBlog`: 승인 소스, feed URL, 마지막 수집 시각.
 - `ArchivedPost`: 수집 글, canonical fingerprint, 공개/처리 상태.
@@ -25,6 +27,14 @@ MVP의 1차 목표는 데이터 주입이다. AI 요약, 알림 후보, Elastics
 - `CollectionRun`: source 단위 수집 성공/실패 기록.
 - `AiSummary`: 후속 요약 step 저장소.
 - `NotificationEvent`: 후속 알림 후보 저장소.
+
+남은 후속 작업:
+
+- 자동 분류와 게시 후보 정책.
+- AI 요약 생성 step.
+- 알림 후보 생성 step.
+- Elasticsearch 색인 step.
+- 관리자 프론트에서 수동 수집 버튼과 실패 목록 연결.
 
 ## 범위
 
@@ -225,6 +235,7 @@ techlog:
     schedule-enabled: false
     collect-cron: "0 */30 * * * *"
     max-entries-per-source: 50
+    max-feed-response-bytes: 2097152
     feed-connect-timeout: 3s
     feed-read-timeout: 10s
     user-agent: "TechlogHubBot/0.1"

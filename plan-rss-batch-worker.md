@@ -74,6 +74,11 @@ Branch: `feat/rss-batch-worker`
   - `collectFeedsStep`
   - `BatchRunGuard`
   - `BatchJobLauncherService`
+- 관리자 실행 API 추가
+  - `POST /api/v1/admin/jobs/collect/run`
+  - `GET /api/v1/admin/jobs/failures`
+  - 전체 승인 source 수집
+  - 단일 source 수집
 - 테스트 추가
   - RSS fixture parsing
   - Atom fixture parsing
@@ -81,6 +86,7 @@ Branch: `feat/rss-batch-worker`
   - duplicate idempotency
   - collection run success/failure
   - scheduler disabled default
+  - admin manual run API
 
 제외:
 
@@ -90,20 +96,18 @@ Branch: `feat/rss-batch-worker`
 - 알림 후보
 - ES 색인
 
-### PR 2. 관리자 실행 API
+### PR 2. 관리자 Job UI와 운영 보강
 
-Branch: `feat/admin-batch-job-api`
+Branch: `feat/admin-batch-job-ui`
 
 작업:
 
-- `POST /api/v1/admin/jobs/collect/run`
-- `GET /api/v1/admin/jobs/failures`
-- 실행 중 job 중복 실행 409 처리
-- Swagger docs interface
+- 관리자 프론트 수동 수집 버튼
+- 관리자 프론트 실패 목록
+- 실행 중 job 상태 표시
+- Swagger docs interface 상세화
 - Admin audit log
-- 관리자 프론트 action 연결 후보 설계
-
-PR 1에 포함할 수도 있지만, API/Swagger/프론트 연결 리뷰 범위가 커지면 분리한다.
+- source별 재수집 action UX
 
 ### PR 3. 분류와 게시 후보
 
@@ -146,7 +150,7 @@ Branch: `feat/rss-post-classification`
 | Scheduler default | off |
 | App startup batch | disabled |
 | Batch metadata | Flyway 소유 |
-| Admin run API | 별도 admin endpoint |
+| Admin run API | PR 1 포함 |
 
 ## 리스크
 
@@ -167,6 +171,7 @@ Branch: `feat/rss-post-classification`
 - `npm run test:integration`
 - `npm run validate:repo`
 - RSS/Atom fixture 기반 targeted integration test
+- Admin 수동 실행 API integration test
 
 수동:
 
