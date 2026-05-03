@@ -5,3 +5,4 @@
 - [백엔드 설계 2차 검토](plan-backend-hardening-v2)
 - [문서 타임라인 정렬](plan-document-timeline-normalization)
 - [스프린트 일정](plan-sprint-roadmap)
+- [RSS Batch Worker 계획](plan-rss-batch-worker)
