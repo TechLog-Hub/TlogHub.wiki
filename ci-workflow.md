@@ -73,6 +73,8 @@ Unit과 integration job은 compile 비용이 중복될 수 있지만, GitHub Act
 PR에서는 3분 내 완료를 목표로 빠른 gate를 우선한다.
 
 - Dependency Review: 새 dependency 취약점이 `high` 이상이면 실패한다.
+- Dependency graph가 비활성화된 repository에서는 Dependency Review를 warning으로 기록하고, dependency graph 활성화 후 blocking gate로 전환한다.
+- NPM audit: root tooling dependency 취약점이 `high` 이상이면 실패한다.
 - Secret scan: repository 내 secret pattern을 빠르게 검사한다.
 - CodeQL full analysis: Java 분석 시간이 길어질 수 있으므로 MVP에서는 PR blocking job이 아니라 후속 scheduled/manual workflow 후보로 둔다.
 
