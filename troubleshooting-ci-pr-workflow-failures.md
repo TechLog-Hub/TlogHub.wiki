@@ -63,4 +63,3 @@ PR #8의 CI run `25269743880` attempt 2가 성공했다.
 - Commit: `d9356b9` 보안 검사 게이트 안정화
 - Wiki: [CI Workflow](ci-workflow)
 - Wiki: [2026-05-03 Log](log-2026-05-03)
-
