@@ -8,7 +8,7 @@ MVP의 1차 목표는 데이터 주입이다. AI 요약, 알림 후보, Elastics
 
 ## 현재 상태
 
-2026-05-04 `feat/rss-batch-worker` 구현 상태:
+2026-05-05 `feat/admin-batch-job-ui` 기준 상태:
 
 - Spring Batch 기반 `rssFeedCollectionJob`과 `collectFeedsStep`이 추가됐다.
 - ROME 기반 RSS/Atom parser가 추가됐다.
@@ -17,7 +17,7 @@ MVP의 1차 목표는 데이터 주입이다. AI 요약, 알림 후보, Elastics
 - scheduler는 `techlog.batch.schedule-enabled=true`일 때만 생성된다.
 - 관리자 API에서 전체 승인 source 또는 단일 source 수집 job을 실행할 수 있다.
 - 관리자 API에서 최근 수집 실패 이력을 조회할 수 있다.
-- 신규 글은 `DRAFT` 상태로 저장하고 자동 게시하지 않는다.
+- 신규 글은 아직 `DRAFT` 상태로 저장되므로 자동 발행 플로우 보정이 필요하다.
 
 기존 도메인 기반:
 
@@ -28,13 +28,20 @@ MVP의 1차 목표는 데이터 주입이다. AI 요약, 알림 후보, Elastics
 - `AiSummary`: 후속 요약 step 저장소.
 - `NotificationEvent`: 후속 알림 후보 저장소.
 
+진행 중 보정 작업:
+
+- source당 최대 수집 기본값을 100건으로 상향.
+- feed entry snapshot 저장소 추가.
+- 신규 글에 current `ai_summary.PENDING` 생성.
+- 신규 글 자동 `PUBLISHED` 전환.
+- 실제 RSS/Atom feed별 로컬 수집 검증.
+
 남은 후속 작업:
 
-- 자동 분류와 게시 후보 정책.
+- 자동 분류 고도화.
 - AI 요약 생성 step.
 - 알림 후보 생성 step.
 - Elasticsearch 색인 step.
-- 관리자 프론트에서 수동 수집 버튼과 실패 목록 연결.
 
 ## 범위
 
@@ -43,7 +50,9 @@ MVP의 1차 목표는 데이터 주입이다. AI 요약, 알림 후보, Elastics
 - 승인된 RSS/Atom 소스만 수집한다.
 - feed 없는 소스와 HTML scraping은 수집하지 않는다.
 - source 단위 성공/실패를 `collection_run`에 남긴다.
-- 신규 글은 `archived_post`로 저장한다.
+- 신규 글은 `archived_post`로 저장하고 MVP에서는 공개 상태로 전환한다.
+- feed entry의 description/content 정제 텍스트는 snapshot으로 저장한다.
+- 신규 글에는 요약 worker 대상 표시를 위해 current `ai_summary.PENDING`을 만든다.
 - exact duplicate는 `canonical_fingerprint`로 막고 `post_source_occurrence`만 보강한다.
 - 앱 시작 시 자동 실행하지 않는다.
 - scheduler는 설정으로 명시적으로 켠 환경에서만 동작한다.
@@ -207,9 +216,10 @@ entry 필수값:
 
 상태 처리:
 
-- 신규 글은 `processing_state=COLLECTED`, `visibility_state=DRAFT`로 저장한다.
-- 자동 게시 여부는 RSS 수집 PR에서 결정하지 않는다.
-- 분류와 게시 정책은 후속 classification/admin mutation 작업에서 처리한다.
+- 신규 글은 `processing_state=COLLECTED`, `visibility_state=PUBLISHED`로 저장한다.
+- current `ai_summary.PENDING`을 생성해 후속 AI 요약 worker가 처리할 수 있게 한다.
+- AI 요약 실패는 공개 실패로 보지 않는다.
+- 분류는 후속 classification 작업에서 `CLASSIFIED` 또는 `REVIEW_REQUIRED`로 보정한다.
 
 ## Transaction 정책
 
@@ -236,7 +246,7 @@ techlog:
   batch:
     schedule-enabled: false
     collect-cron: "0 */30 * * * *"
-    max-entries-per-source: 50
+    max-entries-per-source: 100
     max-feed-response-bytes: 2097152
     feed-connect-timeout: 3s
     feed-read-timeout: 10s

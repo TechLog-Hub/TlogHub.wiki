@@ -6,3 +6,4 @@
 - [문서 타임라인 정렬](plan-document-timeline-normalization)
 - [스프린트 일정](plan-sprint-roadmap)
 - [RSS Batch Worker 계획](plan-rss-batch-worker)
+- [RSS 자동 수집과 발행 플로우 계획](plan-rss-automation-publish-flow)
