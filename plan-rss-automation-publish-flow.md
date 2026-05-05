@@ -11,11 +11,9 @@
 
 ## 현재 갭
 
-- feed 수집은 동작하지만 신규 글이 `DRAFT`로 남는다.
-- feed entry의 description/content가 DB에 남지 않는다.
-- 요약 대기 상태가 생성되지 않는다.
-- 기본 source당 수집 제한이 50건이다.
-- 실제 feed별 100건 수집 가능 여부 검증 기록이 부족하다.
+- 2026-05-05 구현으로 자동 발행, snapshot 저장, 요약 대기 생성, source당 100건 기본값은 반영됐다.
+- 실제 feed별 100건 수집 가능 여부는 feed 제공자가 노출하는 entry 수에 좌우된다.
+- RSS/Atom이 100건 미만만 제공하는 source는 MVP 수집 한계로 기록하고, HTML archive crawling 또는 source별 archive API를 후속 backfill 작업으로 분리한다.
 
 ## MVP 정책
 
@@ -90,3 +88,28 @@ flowchart TD
 - 신규 저장 수, 재실행 후 신규 저장 수, 중복 수를 확인한다.
 - 공개 글 목록 또는 관리자 글 목록에서 `published`, `pending` 상태를 확인한다.
 - feed 제공자가 100건 미만만 노출하면 해당 수치를 기록하고 HTML archive crawling 후속 과제로 분리한다.
+
+## 2026-05-05 검증 결과
+
+실제 RSS/Atom 9개 source 기준으로 로컬 PostgreSQL, API, Admin Web을 함께 실행해 검증했다.
+
+| Source | Feed 노출/수집 수 |
+| --- | ---: |
+| NAVER D2 | 20 |
+| Toss Tech | 20 |
+| Kakao Tech | 10 |
+| Woowa Tech | 10 |
+| Banksalad | 78 |
+| Danggeun Medium | 10 |
+| LINE Engineering | 50 |
+| Yogiyo | 10 |
+| Kakao Pay | 100 |
+
+검증 요약:
+
+- 최초 수집: `archived_post=308`, `feed_entry_snapshot=308`, `post_source_occurrence=308`, `ai_summary.PENDING=308`.
+- 수동 API 재실행: 신규 글 수는 증가하지 않고 `collection_run.collected_count`만 누적됐다.
+- 관리자 UI 실행: `/admin/jobs`에서 전체 수집 실행 후 실패 이력 0건을 확인했다.
+- 관리자 글 목록: `/admin/posts`에서 `processing_state=collected`, `visibility_state=published`, `summary_state=pending` 상태를 확인했다.
+- scheduler smoke: 10초 주기로 반복 실행 후 `collection_run.SUCCESS=72`, 누적 `new_post_count=308`, 누적 `collected_count=2464`를 확인했다.
+- 최종 데이터 중복 확인: 반복 실행 후에도 `archived_post`, `feed_entry_snapshot`, `post_source_occurrence`, current `ai_summary`는 각각 308건으로 유지됐다.

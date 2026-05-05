@@ -17,24 +17,28 @@ MVP의 1차 목표는 데이터 주입이다. AI 요약, 알림 후보, Elastics
 - scheduler는 `techlog.batch.schedule-enabled=true`일 때만 생성된다.
 - 관리자 API에서 전체 승인 source 또는 단일 source 수집 job을 실행할 수 있다.
 - 관리자 API에서 최근 수집 실패 이력을 조회할 수 있다.
-- 신규 글은 아직 `DRAFT` 상태로 저장되므로 자동 발행 플로우 보정이 필요하다.
+- source당 최대 수집 기본값은 100건이다.
+- 신규 글은 `processing_state=COLLECTED`, `visibility_state=PUBLISHED`로 저장된다.
+- 신규 글에는 current `ai_summary.PENDING`이 생성된다.
+- feed entry 원천 데이터는 `feed_entry_snapshot`에 source URL 단위로 저장된다.
 
 기존 도메인 기반:
 
 - `SourceBlog`: 승인 소스, feed URL, 마지막 수집 시각.
 - `ArchivedPost`: 수집 글, canonical fingerprint, 공개/처리 상태.
 - `PostSourceOccurrence`: 같은 글이 어떤 소스 URL에서 발견됐는지 기록.
+- `FeedEntrySnapshot`: feed entry 원천 title/url/summary/fingerprint snapshot.
 - `CollectionRun`: source 단위 수집 성공/실패 기록.
 - `AiSummary`: 후속 요약 step 저장소.
 - `NotificationEvent`: 후속 알림 후보 저장소.
 
-진행 중 보정 작업:
+검증 결과:
 
-- source당 최대 수집 기본값을 100건으로 상향.
-- feed entry snapshot 저장소 추가.
-- 신규 글에 current `ai_summary.PENDING` 생성.
-- 신규 글 자동 `PUBLISHED` 전환.
-- 실제 RSS/Atom feed별 로컬 수집 검증.
+- 2026-05-05 로컬 PostgreSQL 환경에서 실제 RSS/Atom 9개 source를 수집했다.
+- 최초 수집 결과 `archived_post=308`, `feed_entry_snapshot=308`, `post_source_occurrence=308`, `ai_summary.PENDING=308`을 확인했다.
+- 수동 API 재실행, 관리자 UI 실행, scheduler 반복 실행 후에도 위 4개 데이터 수는 308로 유지되어 중복 저장이 발생하지 않았다.
+- scheduler 10초 주기 smoke에서는 `collection_run.SUCCESS=72`, 누적 `collected_count=2464`, 누적 `new_post_count=308`을 확인했다.
+- feed 제공자가 RSS/Atom에 100건 미만만 노출하는 source는 실제 수집 수도 그 이하로 제한된다. 100건 이상 과거 데이터 backfill은 HTML archive crawling 또는 source별 archive API 후속 작업이 필요하다.
 
 남은 후속 작업:
 
@@ -263,6 +267,7 @@ Spring Batch metadata table은 Flyway migration으로 관리한다. 현재 `V3`�
 | --- | --- | --- |
 | `POST /api/v1/admin/jobs/collect/run` | `AdminJobRunResponse` | 전체 승인 RSS/Atom source 수집 실행 |
 | `POST /api/v1/admin/jobs/collect/run?sourceId={id}` | `AdminJobRunResponse` | 단일 source 수집 실행 |
+| `GET /api/v1/admin/jobs/executions/{executionId}` | `AdminJobRunResponse` | Spring Batch execution 상태 조회 |
 | `GET /api/v1/admin/jobs/failures` | `List<AdminFailureResponse>` | 수집 실패 source와 최근 실패 요약 |
 
 응답에는 `jobName`, `executionId`, `status`, `requestedAt`을 포함한다. 실행 거절은 409 `CONFLICT`로 반환한다.
