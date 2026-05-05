@@ -69,9 +69,11 @@ AI PR 보조는 Gemini Code Assist를 기준으로 한다.
 - Gemini 코멘트는 개발 보조 신호이며 merge 승인 조건이 아니다.
 - PR 생성 또는 PR 브랜치 push 후에는 10~20분 대기한 뒤 Gemini Code Assist 리뷰 댓글을 확인한다.
 - Gemini 리뷰가 요구사항, 프로젝트 컨벤션, 보안, 안정성, 사용자 경험 측면에서 합당하면 수용하고 수정한다.
-- 수용한 리뷰는 수정, 검증, 문서 동기화, 커밋, push까지 이어서 처리한다.
+- 수용한 리뷰는 수정, 검증, 문서 동기화, 커밋, push, review thread resolve까지 이어서 처리한다.
 - 반려할 리뷰는 PR review thread에 대댓글로 반려 사유를 남긴다.
-- 도구 권한 때문에 thread resolve 또는 대댓글 작성이 불가능하면 최종 보고와 Log에 blocker로 남긴다.
+- 수정 push 후에는 PR review thread를 재조회하고, 수용한 리뷰 thread가 unresolved 상태로 남아 있지 않은지 확인한다.
+- 도구 권한 때문에 thread resolve 또는 대댓글 작성이 불가능하면 GitHub Web UI 등 대체 경로를 먼저 시도한다.
+- 모든 대체 경로가 실패했을 때만 최종 보고와 Log에 blocker로 남긴다.
 
 ## GitHub 메타데이터 정책
 
@@ -153,6 +155,7 @@ PowerShell에서 줄바꿈이 필요하면 `\n` 문자열 대신 here-string을 
 - 하네스 워크 플로우 기준, 한 작업의 종료는 PR 작성 완료이다.
 - 일반 기능 작업의 종료 기준은 커밋 + 푸시 + PR 생성 + PR 자동화/Gemini 리뷰 1차 확인이 완료된 상태다.
 - PR 생성 또는 push 직후에는 10~20분 대기한 뒤 CI와 Gemini 리뷰 댓글을 확인한다.
-- Gemini 리뷰에서 수용할 피드백이 있으면 반영 후 재검증, 커밋, push까지 수행한다.
+- Gemini 리뷰에서 수용할 피드백이 있으면 반영 후 재검증, 커밋, push, review thread resolve까지 수행한다.
+- 작업 완료 보고 전 PR review thread를 재조회해 unresolved 수용 리뷰가 0건인지 확인한다.
 - PR 작성이 불가하면 blocker 처리 후 사용자에게 원인과 재시도 조건을 남긴다.
 
