@@ -72,8 +72,9 @@ AI PR 보조는 Gemini Code Assist를 기준으로 한다.
 - 수용한 리뷰는 수정, 검증, 문서 동기화, 커밋, push, review thread resolve까지 이어서 처리한다.
 - 반려할 리뷰는 PR review thread에 대댓글로 반려 사유를 남긴다.
 - 수정 push 후에는 PR review thread를 재조회하고, 수용한 리뷰 thread가 unresolved 상태로 남아 있지 않은지 확인한다.
-- 도구 권한 때문에 thread resolve 또는 대댓글 작성이 불가능하면 GitHub Web UI 등 대체 경로를 먼저 시도한다.
-- 모든 대체 경로가 실패했을 때만 최종 보고와 Log에 blocker로 남긴다.
+- GitHub connector 권한 때문에 thread resolve 또는 대댓글 작성이 불가능하면 `gh` 또는 Git Credential Manager 토큰 기반 GitHub API 같은 인증된 비대화형 경로를 먼저 시도한다.
+- 사용자가 명시적으로 요청하지 않는 한 GitHub Web UI를 직접 조작해 review thread를 닫지 않는다.
+- 인증된 CLI/API 경로가 모두 실패했을 때만 최종 보고와 Log에 blocker로 남긴다.
 
 ## GitHub 메타데이터 정책
 
