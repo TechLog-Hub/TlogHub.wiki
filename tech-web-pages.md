@@ -11,10 +11,11 @@ Techlog Hub 웹은 여러 기업 기술 블로그의 신규 글을 최신순으�
 ### 2.1 현재 구현 상태
 
 - `apps/web`는 Next.js App Router 기반이다.
-- 현재 프로토타입은 정적 데이터 `apps/web/src/data/prototype.ts`를 사용한다.
-- 공통 셸은 `apps/web/src/components/prototype-shell.tsx`에 있다.
-- 구현된 공개 라우트는 `/`, `/posts/kafka`, `/companies`, `/companies/naver`, `/tags`, `/subscribe`다.
-- 화면 캡처 산출물은 `docs/references/prototype-screenshots/`에 있다.
+- 2026-05-06 기준 공개 메인과 글 상세는 Spring 공개 API를 호출한다.
+- 구현된 공개 라우트는 `/`, `/posts/[postSlug]`, `/companies`, `/tags`, `/subscribe`다.
+- `/companies`, `/tags`, `/subscribe`는 메인/상세 우선 PR의 404 방지용 경량 화면이다.
+- TBlog 시안의 토큰, Pretendard 폰트, Header, 검색창, Feed Item, Sidebar, Detail 구성을 Next.js 컴포넌트로 변환했다.
+- 개인화, 마이페이지, 관리자 시안 전환은 이번 범위에서 제외한다.
 
 ### 2.2 목표 구현 상태
 
@@ -36,18 +37,19 @@ apps/web/src/
     layout.tsx
     page.tsx
     globals.css
-    posts/kafka/page.tsx
+    posts/[postSlug]/page.tsx
     companies/page.tsx
-    companies/naver/page.tsx
     tags/page.tsx
     subscribe/page.tsx
-  components/
-    prototype-shell.tsx
-    curation-explorer.tsx
-    post-card.tsx
-  data/
-    prototype.ts
-    blogs.ts
+    api/subscriptions/requests/route.ts
+    admin/**
+  features/
+    public/
+      api/
+      components/
+      types/
+      utils/
+    admin/
 ```
 
 ### 3.2 목표 패키지 구조
