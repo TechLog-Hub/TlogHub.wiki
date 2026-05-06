@@ -8,3 +8,4 @@
 - [RSS Batch Worker PR #13 review fixes](troubleshooting-rss-batch-worker-pr13-review)
 - [Admin Batch UI local smoke pitfalls](troubleshooting-admin-batch-ui-local-smoke)
 - [Public web smoke and visual QA fixes](troubleshooting-public-web-smoke-visual-qa)
+- [Gemini review timing after PR merge](troubleshooting-gemini-review-timing)
