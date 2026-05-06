@@ -11,6 +11,7 @@ Techlog Hub의 PR 품질 게이트를 정의한다.
 - Spring/Gradle 테스트 분리는 `stack/spring/convention/spring-gradle-ci-test-convention.md`를 따른다.
 - main repository에는 문서를 두지 않고 Wiki가 프로젝트 문서 원천 역할을 한다.
 - CI secret은 GitHub repository secret으로만 관리한다.
+- 백엔드 배포 파이프라인은 [Backend CI/CD](backend-cicd-deployment)를 따른다.
 
 ## 실행 경계
 
@@ -25,6 +26,9 @@ Techlog Hub의 PR 품질 게이트를 정의한다.
 | PR CI `web-build` | PR 생성/갱신 | Next.js 관리자 프론트 typecheck와 production build |
 | PR CI `security-scan` | PR 생성/갱신 | dependency review 중심 빠른 보안 검사 |
 | PR CI `notify-discord` | 모든 PR job 완료 후 | Discord webhook 결과 알림 |
+| Backend CD `backend-test` | `develop`, `main` push 또는 수동 실행 | API unit/integration test |
+| Backend CD `build-image` | backend test 통과 후 | API bootJar, Docker image build, GHCR push |
+| Backend CD `deploy` | image push 후 | GitHub Environment secret 기준 SSH/Compose 배포 |
 
 ## 테스트 태그
 
@@ -101,3 +105,20 @@ Webhook secret이 없으면 알림 step은 skip하고 CI 자체는 실패시키�
 - `pre-push`에서 unit test만 실행되고 integration test는 PR로 넘기는가?
 - Gradle cache가 적용되어 있는가?
 - webhook URL이 workflow 파일에 직접 기록되어 있지 않은가?
+
+## Backend CD 요약
+
+Backend CD는 PR 검증용 CI와 분리한다.
+
+- workflow: `.github/workflows/backend-cd.yml`
+- image: `ghcr.io/techlog-hub/tloghub/api`
+- target:
+  - `develop` push: `staging`
+  - `main` push: `production`
+  - `workflow_dispatch`: `staging` 또는 `production`
+- deployment: 원격 서버의 `deploy/backend/docker-compose.yml`
+- secret 계약: GitHub Environment `staging`, `production`에 저장
+
+배포 job은 필수 배포 secret이 없으면 실패한다.
+알림처럼 skip하지 않는다.
+미배포 상태를 성공으로 오인하지 않기 위해서다.
